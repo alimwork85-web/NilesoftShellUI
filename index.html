@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="__LANG__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,9 +7,10 @@
 <link rel="icon" type="image/png" href="/icon.png">
 <style>
   :root {
-    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #6b7280;
+    color-scheme: light dark;
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #5f6675;
     --line: #e3e6eb; --accent: #7c4dff; --accent-text: #ffffff;
-    --danger: #dc2626; --warn-bg: #fff7e6; --warn: #9a5b00;
+    --danger: #c81e1e; --warn-bg: #fff7e6; --warn: #9a5b00;
     --ok-bg: #e8f7ee; --ok: #16794a; --err-bg: #fdecec;
   }
   @media (prefers-color-scheme: dark) {
@@ -21,11 +22,37 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 "Segoe UI", Tahoma, sans-serif; }
-  main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
-  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-  h1 { font-size: 20px; margin: 0; }
+  html { scroll-padding: 64px 0 84px; }
+  body { min-height: 100dvh; display: flex; flex-direction: column; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; width: 100%; }
+  main { flex: 1; padding-block: 14px 20px !important; }
+  h1 { font-size: 16px; margin: 0; }
   h2 { font-size: 14px; margin: 0 0 10px; }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 16px; align-items: start; }
+  h3 { font-size: 13px; margin: 0 0 8px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* الشريطان ثابتان والصفحة بينهما هي التي تُمرَّر، فلا منطقة تمرير داخل أخرى */
+  .topbar, .savebar { position: sticky; z-index: 5; background: var(--card); }
+  .topbar { top: 0; border-bottom: 1px solid var(--line); }
+  .topbar .wrap { display: flex; align-items: center; gap: 6px 14px; min-height: 52px; flex-wrap: wrap; }
+  .topbar nav { display: flex; gap: 2px; flex: 1; }
+  .topbar nav button { border-color: transparent; background: none; padding: 7px 12px; color: var(--muted); white-space: nowrap; }
+  .topbar nav button:hover:not(:disabled) { background: var(--bg); color: var(--text); border-color: transparent; }
+  .topbar nav button[aria-current] { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
+  .count { display: inline-block; min-width: 18px; padding: 0 5px; margin-inline-start: 5px; border-radius: 9px; background: var(--warn-bg); color: var(--warn); font-size: 12px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+  .savebar { bottom: 0; border-top: 1px solid var(--line); }
+  .savebar .wrap { padding-block: 9px; }
+  .savebar .actions { justify-content: flex-end; }
+  .savebar #dirty { margin-inline-end: auto; }
+  .savebar .msg { margin-bottom: 8px; max-height: 30dvh; overflow: auto; overflow-wrap: anywhere; }
+  .opts { inset: 56px auto auto; inset-inline-end: 16px; margin: 0; width: min(340px, calc(100vw - 32px)); max-height: calc(100dvh - 72px); overflow: auto;
+    background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: 0 8px 24px #0003; }
+  .opts fieldset { border: 0; border-bottom: 1px solid var(--line); margin: 0 0 12px; padding: 0 0 12px; }
+  .opts legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+  .opts label { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; cursor: pointer; }
+  .opts button { width: 100%; margin-bottom: 6px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); gap: 16px; align-items: start; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
   .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .preset { display: flex; align-items: center; gap: 8px; padding: 8px; text-align: start; font-size: 13px; }
@@ -52,7 +79,11 @@
     border-radius: 8px; padding: 7px 14px; cursor: pointer;
   }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
-  button:disabled { opacity: .5; cursor: default; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  select, input[type=checkbox], input[type=radio], input[type=range] { cursor: pointer; accent-color: var(--accent); }
+  button:hover:not(:disabled) { border-color: var(--muted); }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  button:active:not(:disabled) { transform: translateY(1px); }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .hint a { color: inherit; }
   .msg { border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; }
@@ -64,42 +95,80 @@
   .dirty { color: var(--warn); font-size: 13px; }
   .hrow { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .hrow:last-child { border-bottom: 0; }
-  .hrow .pat { flex: 1; unicode-bidi: plaintext; text-align: start; font-family: Consolas, "Segoe UI", monospace; }
+  .hrow .pat { flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: start; font-family: Consolas, "Segoe UI", monospace; }
   .hrow.off .pat { color: var(--muted); text-decoration: line-through; }
   .hrow button { padding: 2px 10px; font-size: 13px; }
-  .irow { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; cursor: pointer; }
+  .irow { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 8px; }
   .irow:hover { background: var(--bg); }
   .irow.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .irow .ttl { flex: 1; unicode-bidi: plaintext; text-align: start; }
-  .irow .kind { color: var(--muted); font-size: 12px; min-width: 18px; text-align: center; }
-  .irow.off .ttl, .irow.off .kind, .irow.off .sepline { opacity: .45; text-decoration: line-through; }
-  .irow .ttl[contenteditable="plaintext-only"] { cursor: text; outline: 1px solid var(--accent); border-radius: 4px; padding: 0 4px; }
-  .irow .sepline { flex: 1; border-top: 1px dashed var(--line); }
-  .irow button { padding: 1px 8px; font-size: 12px; }
+  .irow .ttl { flex: 1; min-width: 0; border: 0; background: none; padding: 5px 4px; text-align: start; overflow-wrap: anywhere; transform: none !important; }
+  .irow input.ttl { background: var(--bg); outline: 1px solid var(--accent); }
+  .irow .grip { color: var(--muted); cursor: grab; touch-action: none; padding: 5px 4px; line-height: 1; user-select: none; }
+  .irow .kind { color: var(--muted); font-size: 12px; min-width: 14px; text-align: center; }
+  .irow.off .ttl, .irow.off .kind, .irow.off .sepline { opacity: .6; text-decoration: line-through; }
+  .irow .sepline { flex: 1; border-top: 1px dashed var(--muted); min-height: 0; padding: 0; margin: 13px 4px; }
+  .irow .acts { display: flex; gap: 4px; flex: none; }
+  .irow .acts button { padding: 1px 8px; font-size: 12px; min-height: 26px; }
+  .irow.lifted { opacity: .4; }
+  .irow.into { background: var(--bg); box-shadow: inset 0 0 0 2px var(--accent); }
+  .broken { color: var(--danger); font-size: 12px; font-weight: 600; white-space: nowrap; }
+  #itree { position: relative; }
   #itree.folded .ikids { display: none; }
-  .ikids { padding-inline-start: 22px; border-inline-start: 2px solid var(--line); margin-inline-start: 12px; }
+  .ikids { padding-inline-start: 18px; border-inline-start: 2px solid var(--line); margin-inline-start: 12px; }
+  .dropline { position: absolute; height: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; }
+  .ghost { position: fixed; z-index: 9; top: 0; left: 0; pointer-events: none; background: var(--card); border: 1px solid var(--accent); border-radius: 8px; padding: 5px 12px; box-shadow: 0 6px 16px #0004; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #ieditor { margin: 6px 6px 12px; padding: 12px; background: var(--bg); border-radius: 8px; }
+  #ieditor input[type=text], #ieditor select { background: var(--card); }
+  #ieditor .field:not(.check) { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; }
+  #ieditor .field > label { color: var(--muted); font-size: 13px; }
+  #ieditor .field.wide { grid-column: 1 / -1; }
+  #ieditor .pick { display: flex; flex-wrap: wrap; gap: 6px; }
+  #ieditor .pick input { flex: 1 1 90px; width: 90px; min-width: 0; direction: ltr; }
+  #problems { grid-column: 1 / -1; background: var(--err-bg); border-radius: 8px; padding: 8px 12px; }
+  #problems p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  #problems p span { color: var(--danger); font-weight: 600; }
+  #problems button { margin-top: 4px; }
+
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); padding: 0; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: #0008; }
+  dialog h2, dialog .foot { padding: 12px 16px; margin: 0; flex: none; }
+  dialog .body { padding: 0 16px 8px; overflow: auto; flex: 1; min-height: 0; }
+  dialog .foot { border-top: 1px solid var(--line); justify-content: flex-end; }
+  .imp { padding: 6px 0; border-top: 1px solid var(--line); }
+  .imp code { display: block; direction: ltr; text-align: left; font: 12px Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
+  .imp .warntext { margin: 4px 0; color: var(--warn); overflow-wrap: anywhere; }
+  .imp b { unicode-bidi: plaintext; font-weight: 600; }
   [hidden] { display: none !important; }
 
   /* ---------- المعاينة ---------- */
-  .side { position: sticky; top: 12px; }
+  .side { position: sticky; top: 66px; }
+  .side .card { margin: 0; }
+  .ctx { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+  .ctx label { display: flex; align-items: center; gap: 6px; }
   .stage {
-    border-radius: 12px; padding: 26px 18px; min-height: 470px; direction: ltr; overflow: hidden;
+    border-radius: 10px; padding: 14px; overflow: auto; max-height: max(190px, calc(100dvh - 318px));
     background: radial-gradient(circle at 20% 20%, #7aa2f7 0, transparent 45%),
                 radial-gradient(circle at 85% 70%, #f7768e 0, transparent 40%),
                 linear-gradient(135deg, #2a2f4a, #55406e 60%, #1f6f78);
-    display: flex; gap: 4px; align-items: flex-start;
   }
+  .pvinner { position: relative; transform-origin: 0 0; }
+  [dir=rtl] .pvinner { transform-origin: 100% 0; }
   .pv {
     font-family: var(--font); font-size: var(--fs); font-weight: var(--fw); font-style: var(--fi);
     background: var(--bgc); color: var(--t); border: var(--bs) solid var(--bc); border-radius: var(--br);
     box-shadow: 0 var(--shs) calc(var(--shs) * 2) var(--shc); backdrop-filter: var(--fx);
-    padding: 3px 0; min-width: 210px; flex: none;
+    padding: 3px 0; min-width: 210px; width: max-content; max-width: 340px; position: relative;
   }
   .pv .it {
     display: flex; align-items: center; gap: 10px; border-radius: var(--ir); cursor: default;
     padding: var(--pt) var(--pr) var(--pb) var(--pl); margin: var(--mt) var(--mr) var(--mb) var(--ml);
     white-space: nowrap; background: var(--ib);
   }
+  .pv + .pv { position: absolute; }
+  .pv .it:focus-visible { outline-offset: -2px; }
+  /* تحوّل ناعم للألوان عند تبديل الثيم فقط؛ المرور بالمؤشر يبقى فوريًا كما في Shell */
+  .stage.morph .pv, .stage.morph .pv * { transition: background-color .3s, color .3s, border-color .3s, border-radius .3s, box-shadow .3s, stroke .3s; }
   .pv .it.sel, .pv .it:not(.dis):hover { background: var(--is); color: var(--ts); }
   .pv .it.sel .sym, .pv .it:not(.dis):hover .sym { color: var(--ss); }
   .pv .it.dis { color: var(--td); }
@@ -108,33 +177,85 @@
   .pv .ic { width: 1.1em; height: 1.1em; flex: none; display: flex; color: var(--i1); }
   .pv .ic svg { width: 100%; height: 100%; }
   .pv .ic .ac { stroke: var(--i2); }
-  .pv .ic.noimg { visibility: hidden; }
-  .pv .lbl { flex: 1; }
+  .pv .ic.sym { justify-content: center; align-items: center; font-size: .6em; width: 1.83em; height: 1.83em; }
+  .stage.noicons .pv .ic:not(.sym) { visibility: hidden; }
+  .pv .lbl { flex: 1; unicode-bidi: isolate; direction: inherit; text-align: start; overflow: hidden; text-overflow: ellipsis; }
   .pv .sym { color: var(--sn); font-size: .8em; }
   .pv .it.dis .sym { color: var(--sd); }
   .pv .sep { height: var(--sps); background: var(--spc); margin: 3px 0; }
-  .pv.sub { margin-top: 2px; }
-  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .side { position: static; } .grid, .presets { grid-template-columns: 1fr; } }
+  .only-narrow { display: none; }
+  @media (max-width: 900px) {
+    .only-narrow { display: revert; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; display: none; }
+    body[data-tab=preview] .side { display: block; }
+    body[data-tab=preview] #sections { display: none; }
+    .stage { max-height: max(190px, calc(100dvh - 300px)); }
+  }
+  @media (max-width: 720px) {
+    html { scroll-padding-top: 108px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .presets { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .topbar .wrap { padding-block: 6px; }
+    .topbar h1 { flex: 1; }
+    .topbar nav { order: 9; flex: 1 0 100%; justify-content: space-between; }
+    .topbar nav button { padding: 7px 6px; flex: auto; }
+    /* أزرار الصف للعنصر المحدد وحده، حتى يبقى الاسم مقروءًا */
+    .irow { flex-wrap: wrap; }
+    .irow:not(.sel) .acts { display: none; }
+    .irow .acts { flex: 1 0 100%; flex-wrap: wrap; justify-content: flex-end; }
+    .irow .acts button { min-height: 34px; }
+  }
+  @media (max-width: 480px) {
+    .topbar nav button { font-size: 13px; padding: 7px 3px; }
+    .field { flex-wrap: wrap; }
+    .savebar .actions button { flex: 1; padding-inline: 8px; }
+    .savebar #dirty { flex-basis: 100%; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <h1 data-t="title">ثيم القائمة</h1>
-    <div class="actions">
-      <span id="dirty" class="dirty" data-t="dirty" hidden>تغييرات غير محفوظة</span>
-      <button id="lang" type="button">English</button>
-    </div>
-  </div>
-  <div id="msg" class="msg" hidden></div>
+<header class="topbar"><div class="wrap">
+  <h1 data-t="title">ثيم القائمة</h1>
+  <nav id="nav" data-label="sections">
+    <button type="button" data-tab="theme"><span data-t="t_theme">الثيم</span></button>
+    <button type="button" data-tab="items"><span data-t="t_items">عناصري</span></button>
+    <button type="button" data-tab="menus"><span data-t="t_menus">قوائم Shell</span></button>
+    <button type="button" data-tab="hide"><span data-t="t_hide">المخفي</span></button>
+    <button type="button" data-tab="preview" class="only-narrow"><span data-t="preview">معاينة</span></button>
+  </nav>
+  <button type="button" id="optbtn" popovertarget="opts" data-t="options">خيارات</button>
+</div></header>
+
+<div id="opts" class="opts" popover>
+  <fieldset>
+    <legend data-t="applyhow">بعد الحفظ</legend>
+    <label><input type="radio" name="apply" value="restart"><span><span data-t="ap_restart">أعد تشغيل Explorer تلقائيًا</span><br>
+      <span class="hint" data-t="ap_restart_h">يختفي شريط المهام لثوانٍ وتُغلق نوافذ المجلدات.</span></span></label>
+    <label><input type="radio" name="apply" value="manual"><span><span data-t="ap_manual">سأطبّقه بنفسي دون إعادة تشغيل</span><br>
+      <span class="hint" data-t="ap_manual_h">اضغط Ctrl مع الزر الأيمن على سطح المكتب، فيقرأ Shell الإعدادات الجديدة.</span></span></label>
+  </fieldset>
+  <button type="button" id="export" data-t="export">تصدير الإعدادات إلى ملف</button>
+  <button type="button" id="import" data-t="import">استيراد من ملف</button>
+  <input type="file" id="importfile" accept=".json,application/json" data-label="settingsfile" hidden>
+  <p class="hint" data-t="exporthint">الملف يحوي الثيم والعناصر والقوائم والمخفيات، ومعها مسارات برامجك ومجلداتك.</p>
+  <button type="button" id="restart" data-t="restart">إعادة تشغيل Explorer</button>
+  <button type="button" id="lang" lang="en">English</button>
+  <div class="file" id="file"></div>
+</div>
+
+<main class="wrap">
   <div id="setupbox" class="msg warn" hidden>
     <span data-t="setuphint">يحتاج التطبيق إعدادًا لمرة واحدة حتى يستطيع تعديل قائمة الزر الأيمن. ستظهر نافذة صلاحية المسؤول، وتُحفظ نسخة من shell.nss باسم shell.nss.bak.</span>
     <button type="button" id="setupbtn" class="primary" data-t="setupbtn">إعداد الآن</button>
   </div>
-  <div id="unlinked" class="msg warn" data-t="unlinked" hidden>ملف الثيم غير مربوط بـ shell.nss، فلن يظهر أي تغيير في القائمة.</div>
+  <div id="brokenbox" class="msg err" hidden><span id="brokentext"></span>
+    <button type="button" id="brokengo" data-t="showfirst">اعرض أولها</button></div>
 
   <div class="layout">
-    <div>
+    <div id="sections">
+      <section data-s="theme">
+      <div id="unlinkedtheme" class="msg warn" data-t="unlinked" hidden>ملف الثيم غير مربوط بـ shell.nss، فلن يظهر أي تغيير في القائمة.</div>
       <div class="card">
         <h2 data-t="presets">ثيمات جاهزة</h2>
         <div id="presets" class="presets"></div>
@@ -158,7 +279,6 @@
         <div class="actions" style="margin-top:10px">
           <span id="ctpSwatch" class="sw"></span>
           <button type="button" id="ctpApply" data-t="ctpapply">استخدم هذا الثيم</button>
-          <span class="hint" data-t="ctphint">ثم اضغط «حفظ وتطبيق».</span>
         </div>
       </div>
 
@@ -225,13 +345,16 @@
         <label class="field"><span data-t="opacity">الشفافية</span><div class="range" data-k="shadow.opacity" data-min="0" data-max="100"></div></label>
       </div></div>
 
+      </section>
+
+      <section data-s="items">
       <div class="card" id="itemscard">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <h2 data-t="g_items">عناصري الخاصة</h2>
           <button type="button" id="foldItems" aria-expanded="true"
             onclick="this.setAttribute('aria-expanded', !document.getElementById('itree').classList.toggle('folded'))" data-t="folditems">طي القوائم</button>
         </div>
-        <p class="hint" data-t="itemshint">برامج وأوامر تضيفها إلى قائمة الزر الأيمن، ويمكن جمعها في قوائم فرعية.</p>
+        <p class="hint" data-t="itemshint">برامج وأوامر تضيفها إلى قائمة الزر الأيمن، ويمكن جمعها في قوائم فرعية. اسحب من ⠿ للترتيب أو النقل بين القوائم.</p>
         <div id="unlinkeditems" class="msg warn" data-t="unlinkeditems" hidden>ملف العناصر غير مربوط بـ shell.nss.</div>
         <div id="itree"></div>
         <div class="actions" style="margin-top:8px">
@@ -240,12 +363,18 @@
           <button type="button" id="addSep" data-t="addsep">+ فاصل</button>
           <span class="hint" data-t="addinto">يُضاف داخل القائمة الفرعية المحددة.</span>
         </div>
-        <div id="ieditor" class="grid" style="margin-top:12px" hidden>
-          <label class="field"><span data-t="ititle">الاسم في القائمة</span><input type="text" data-i="title" style="width:200px"></label>
-          <label class="field" data-only="item"><span data-t="icmd">البرنامج أو الأمر</span><input type="text" data-i="cmd" style="width:200px;direction:ltr" placeholder="C:\Program Files\...\app.exe"></label>
-          <label class="field" data-only="item"><span data-t="iargs">وسائط إضافية</span><input type="text" data-i="args" style="width:200px;direction:ltr"></label>
-          <label class="field" data-only="item"><span data-t="ipass">أرسل مسار الملف المحدد</span><input type="checkbox" data-i="passPath"></label>
-          <label class="field"><span data-t="iimage">أيقونة (اختياري)</span><input type="text" data-i="image" style="width:200px;direction:ltr" placeholder="exe / ico"></label>
+        <div id="ieditor" class="grid" hidden>
+          <div id="problems" hidden></div>
+          <label class="field"><span data-t="ititle">الاسم في القائمة</span><input type="text" data-i="title"></label>
+          <label class="field"><span data-t="iparent">داخل</span><select id="iparent"></select></label>
+          <div class="field wide" data-only="item"><label for="icmd" data-t="icmd">البرنامج أو الأمر</label>
+            <span class="pick"><input type="text" id="icmd" data-i="cmd" placeholder="C:\Program Files\...\app.exe" spellcheck="false">
+            <button type="button" data-browse="cmd" data-t="browse">تصفح</button></span></div>
+          <div class="field wide" data-only="item"><label for="iargs" data-t="iargs">وسائط إضافية</label>
+            <span class="pick"><input type="text" id="iargs" data-i="args" spellcheck="false"></span></div>
+          <div class="field wide"><label for="iimage" data-t="iimage">أيقونة (اختياري)</label>
+            <span class="pick"><input type="text" id="iimage" data-i="image" placeholder="exe / ico" spellcheck="false">
+            <button type="button" data-browse="image" data-t="browse">تصفح</button></span></div>
           <label class="field"><span data-t="iwhere">يظهر على</span>
             <select data-i="where">
               <option value="all" data-t="w_all">كل مكان</option><option value="file" data-t="w_file">الملفات</option>
@@ -253,64 +382,89 @@
               <option value="back" data-t="w_back">خلفية المجلد</option>
               <option value="desktop" data-t="w_desktop">سطح المكتب</option>
             </select></label>
-          <label class="field"><span data-t="iexts">امتدادات فقط (اختياري)</span><input type="text" data-i="exts" style="width:200px;direction:ltr" placeholder="py, txt, md"></label>
-          <label class="field"><span data-t="ishift">يظهر مع Shift فقط</span><input type="checkbox" data-i="shift"></label>
-          <label class="field"><span data-t="itop">في أعلى القائمة</span><input type="checkbox" data-i="top"></label>
-          <label class="field" data-only="item"><span data-t="iadmin">تشغيل كمسؤول</span><input type="checkbox" data-i="admin"></label>
-        </div>
-        <div class="actions" style="margin-top:10px">
-          <button type="button" id="saveItems" class="primary" data-t="saveitems">حفظ وتطبيق</button>
+          <label class="field"><span data-t="iexts">امتدادات فقط (اختياري)</span><input type="text" data-i="exts" dir="ltr" placeholder="py, txt, md"></label>
+          <label class="field check" data-only="item"><span data-t="ipass">أرسل مسار الملف المحدد</span><input type="checkbox" data-i="passPath"></label>
+          <label class="field check" data-only="item"><span data-t="iadmin">تشغيل كمسؤول</span><input type="checkbox" data-i="admin"></label>
+          <label class="field check"><span data-t="ishift">يظهر مع Shift فقط</span><input type="checkbox" data-i="shift"></label>
+          <label class="field check"><span data-t="itop">في أعلى القائمة</span><input type="checkbox" data-i="top"></label>
         </div>
       </div>
+      </section>
 
+      <section data-s="menus">
       <div class="card" id="menuscard">
         <h2 data-t="g_menus">قوائم Shell الجاهزة</h2>
         <p class="hint" data-t="menushint">ألغِ العلامة لإخفاء القائمة من الزر الأيمن، وضعها لإظهارها.</p>
         <div id="unlinkedmenus" class="msg warn" data-t="unlinkedmenus" hidden>ملف القوائم غير مربوط بـ shell.nss.</div>
         <div id="menuslist"></div>
-        <div class="actions" style="margin-top:10px">
-          <button type="button" id="savemenus" class="primary" data-t="savemenus">حفظ وتطبيق</button>
-        </div>
       </div>
+      </section>
 
+      <section data-s="hide">
       <div class="card" id="hidecard">
         <h2 data-t="g_hide">العناصر المخفية من القائمة</h2>
         <p class="hint" data-t="hidehint">اكتب جزءًا من اسم العنصر كما يظهر في القائمة، بين نجمتين: *VLC*. ألغِ العلامة لإظهار العنصر مرة أخرى.</p>
         <div id="unlinkedhide" class="msg warn" data-t="unlinkedhide" hidden>ملف العناصر المخفية غير مربوط بـ shell.nss.</div>
         <div id="hidelist"></div>
         <div class="actions" style="margin-top:10px">
-          <input type="text" id="newhide" placeholder="*Visual Studio*" style="flex:1;min-width:160px" spellcheck="false">
+          <input type="text" id="newhide" data-label="hidename" placeholder="*Visual Studio*" style="flex:1;min-width:160px" spellcheck="false">
           <button type="button" id="addhide" data-t="addhide">إضافة</button>
-          <button type="button" id="savehide" class="primary" data-t="savehide">حفظ وتطبيق</button>
         </div>
       </div>
+      </section>
     </div>
 
-    <div class="side">
-      <div class="card">
-        <h2 data-t="preview">معاينة</h2>
-        <div class="stage" id="stage"></div>
-        <p class="hint" data-t="pvhint">المعاينة تقريبية؛ الشكل النهائي يظهر في قائمة الزر الأيمن بعد الحفظ.</p>
-        <div class="actions">
-          <button id="save" class="primary" type="button" data-t="save">حفظ وتطبيق</button>
-          <button id="undo" type="button" data-t="undo">تراجع عن آخر حفظ</button>
-          <button id="restart" type="button" data-t="restart">إعادة تشغيل Explorer</button>
-        </div>
-        <p class="hint" data-t="restarthint">الحفظ يعيد تشغيل Explorer تلقائيًا لأن Shell لا يقرأ الإعدادات إلا عند تشغيله، فيختفي شريط المهام لثوانٍ.</p>
-        <div class="file" id="file"></div>
+    <aside class="side"><div class="card">
+      <h2 data-t="preview">معاينة</h2>
+      <div class="ctx">
+        <label><span data-t="ctxon">الزر الأيمن على</span>
+          <select id="ctxplace">
+            <option value="file" data-t="c_file">ملف</option><option value="dir" data-t="c_dir">مجلد</option>
+            <option value="back" data-t="c_back">خلفية مجلد</option><option value="desktop" data-t="c_desktop" selected>سطح المكتب</option>
+          </select></label>
+        <label id="ctxextbox" hidden><span data-t="ctxext">امتداده</span><input type="text" id="ctxext" value="py" size="5" dir="ltr" spellcheck="false"></label>
+        <label><input type="checkbox" id="ctxshift"><span data-t="ctxshift">مع Shift</span></label>
       </div>
-    </div>
+      <div class="stage" id="stage"></div>
+      <p class="hint" style="margin-bottom:0" data-t="pvhint">عناصرك هنا هي التي ستظهر فعلًا في هذا المكان. أما عناصر Windows فنموذجية، والشكل تقريبي.</p>
+      <p class="hint" id="pvmenus" style="margin:6px 0 0" data-t="pvmenus" hidden>قوائم Shell الجاهزة لا تُرسم في هذه المعاينة.</p>
+    </div></aside>
   </div>
 </main>
 
+<footer class="savebar"><div class="wrap">
+  <div id="msg" class="msg" role="status" tabindex="-1" hidden></div>
+  <div class="actions">
+    <span id="dirty" class="hint" aria-live="polite"></span>
+    <button id="undo" type="button" data-t="undo">تراجع عن آخر حفظ</button>
+    <button id="save" class="primary" type="button" data-t="save">حفظ وتطبيق</button>
+  </div>
+</div></footer>
+
+<dialog id="impdlg" aria-labelledby="imptitle">
+  <h2 id="imptitle" data-t="imptitle">ما الذي سيُضاف؟</h2>
+  <div class="body" id="impbody" tabindex="0"></div>
+  <div class="foot actions">
+    <button type="button" id="impcancel" data-t="cancel">إلغاء</button>
+    <button type="button" id="impok" class="primary" data-t="impok">أضفه إلى التعديلات</button>
+  </div>
+</dialog>
+
 <script src="/presets.js"></script>
 <script src="/catppuccin.js"></script>
+<script src="/preview.js"></script>
 <script>
 const TOKEN = "__TOKEN__";
 const T = {
-  ar: {},
   en: {
-    title: "Menu Theme", dirty: "Unsaved changes", presets: "Ready themes",
+    title: "Menu Theme", presets: "Ready themes", t_theme: "Theme", t_items: "My items", t_menus: "Shell menus", t_hide: "Hidden",
+    sections: "Sections", options: "Options", hidename: "Item name", settingsfile: "Settings file",
+    applyhow: "After saving", ap_restart: "Restart Explorer automatically",
+    ap_restart_h: "The taskbar disappears for a few seconds and folder windows close.",
+    ap_manual: "I'll apply it myself, without a restart",
+    ap_manual_h: "Hold Ctrl and right-click the desktop, and Shell reads the new settings.",
+    export: "Export settings to a file", import: "Import from a file",
+    exporthint: "The file holds the theme, items, menus and hidden list, including the paths of your programs and folders.",
     unlinked: "The theme file is not linked in shell.nss, so changes won't show in the menu.",
     g_bg: "Background", color: "Color", opacity: "Opacity", effect: "Effect",
     fx0: "None", fx1: "Transparent", fx2: "Blur", fx3: "Acrylic",
@@ -321,65 +475,195 @@ const T = {
     g_icons: "Icons & symbols", i1: "Icon color", i2: "Secondary color", sym: "Arrows & marks",
     symsel: "Arrows when selected", ienabled: "Show icons",
     g_font: "Font & spacing", font: "Font", fsize: "Size", fweight: "Weight", padv: "Item height",
-    padh: "Side padding", marh: "Selection inset",
+    padh: "Side padding", marh: "Selection inset", fontwarn: "(changing it may break the menu)",
     g_shadow: "Shadow", shenabled: "Show shadow", shsize: "Size",
-    preview: "Preview", pvhint: "Approximate preview; the real look shows in the right-click menu after saving.",
+    flavor: "Flavor", accent: "Accent", latte: "Latte (light)", mocha: "Mocha (dark)", ctpapply: "Use this theme",
+    ctpcredit: "These themes come from", ctplicense: "under the MIT License, with thanks to the Catppuccin team.",
+    r0: "None", r1: "Small", r2: "Medium", r3: "Large", r4: "Full",
+    preview: "Preview", pvhint: "Your items here are the ones that will really show in this place. The Windows items are samples, and the look is approximate.",
+    ctxon: "Right-click on", c_file: "a file", c_dir: "a folder", c_back: "a folder's background", c_desktop: "the desktop",
+    ctxext: "Extension", ctxshift: "With Shift", pvempty: "Nothing shows here",
     save: "Save & apply", undo: "Undo last save", restart: "Restart Explorer",
-    restarthint: "Saving restarts Explorer automatically, because Shell only reads its settings when Explorer starts. The taskbar disappears for a few seconds.",
-    saved: "Saved and applied. Right-click anywhere to see it.", undone: "Previous version restored and applied.",
-    restarting: "Applying… restarting Explorer", lost: "Lost connection to the program. Close this window and open the app again.",badfile: "Shell rejected the theme file, so the previous version was restored: ",
-    otherr: "Applied, but Shell reported an error in another file: ", applied: "Explorer restarted.",
+    saved: "Saved and applied. Right-click anywhere to see it.",
+    savedmanual: "Saved. To apply it, hold Ctrl and right-click the desktop.",
+    undone: "Everything is back to how it was before the last save.",
+    undonemanual: "Everything is back to how it was before the last save. To apply it, hold Ctrl and right-click the desktop.",
+    working: "Checking the files, then applying…", restarting: "Restarting Explorer…", applied: "Explorer restarted.",
+    lost: "Lost connection to the program. Close this window and open the app again.",
+    rejected: "Shell rejected a file, so nothing changed in your menu. Your edits are still here: fix the error, then save. ",
+    otherr: "Applied, but Shell reported an error in another file: ", undolose: "This returns every section to how it was before the last save, and drops your unsaved changes too. It can't be reversed. Continue?",
+    conflict: "These settings were saved somewhere else after this window loaded them. Saving now replaces that version. Continue?",
+    conflictkept: "Not saved. Your edits are still here.",
+    undoask: "This returns every section to how it was before the last save. It can't be reversed. Continue?",
+    notitle: "This item needs a title before you save.", nocmd: "“{t}” needs a program or command before you save.",
+    impskip: "Left out:", impreplace: "Replace all my items with the file's items", impicon: "Icon: ", pvmenus: "Shell's ready menus are not drawn in this preview.",
     g_hide: "Hidden menu items", hidehint: "Type part of the item's name as it appears in the menu, between stars: *VLC*. Untick to show the item again.",
-    unlinkedhide: "The hidden-items file is not linked in shell.nss.", addhide: "Add", savehide: "Save & apply",
-    hidden: "Hidden", remove: "Remove", hidesaved: "Hidden items saved and applied.", nohide: "No hidden items yet.",
+    unlinkedhide: "The hidden-items file is not linked in shell.nss.", addhide: "Add",
+    hidden: "Hidden", remove: "Remove", nohide: "No hidden items yet.",
     badpat: "Write the text between stars, without double quotes, e.g. *VLC*",
-    g_items: "My custom items", itemshint: "Programs and commands you add to the right-click menu, optionally grouped in submenus.",
+    g_items: "My custom items", itemshint: "Programs and commands you add to the right-click menu, optionally grouped in submenus. Drag ⠿ to reorder or move between submenus.",
     unlinkeditems: "The items file is not linked in shell.nss.", additem: "+ Item", addmenu: "+ Submenu", addsep: "+ Separator",
-    addinto: "Added inside the selected submenu.", ititle: "Title in the menu", icmd: "Program or command", iargs: "Extra arguments",
+    addinto: "Added inside the selected submenu.", ititle: "Title in the menu", iparent: "Inside", icmd: "Program or command", iargs: "Extra arguments",
     ipass: "Pass the selected file's path", iimage: "Icon (optional)", iwhere: "Shows on", w_all: "Everywhere", w_file: "Files",
     w_dir: "Folders", w_folder: "Folders and inside them", w_back: "Folder background", w_desktop: "Desktop", iexts: "Only these extensions (optional)",
-    ishift: "Only with Shift", itop: "At the top of the menu", iadmin: "Run as administrator", saveitems: "Save & apply",
-    itemssaved: "Your items were saved and applied.", noitems: "No items yet. Add one below.", newitem: "New item",
-    g_menus: "Shell's ready menus", menushint: "Untick to hide a menu from the right-click menu, tick to show it.",
-    unlinkedmenus: "The menus file is not linked in shell.nss.", savemenus: "Save & apply", shown: "Shown",
-    menussaved: "Menus saved and applied.", menusbad: "Shell rejected the menus file, so the previous state was restored: ",
-    setuphint: "The app needs a one-time setup before it can change the right-click menu. An administrator prompt will appear, and shell.nss is backed up as shell.nss.bak.",
-    ctpcredit: "These themes come from", ctplicense: "under the MIT License, with thanks to the Catppuccin team.",
-    setupbtn: "Set up now", setupdone: "Setup finished.",
-    itemsnotloaded: "Your items could not be loaded, so saving is blocked. Close the app and open it again.",
-    fewer: "The list now has {b} items, but {a} were loaded. Save anyway and delete the rest from the menu?",
-    fontwarn: "(changing it may break the menu)", folditems: "Fold menus", inadd: "+ Item", inmenu: "+ Submenu", hideit: "Hide", showit: "Show", renhint: "Double-click to rename",
+    ishift: "Only with Shift", itop: "At the top of the menu", iadmin: "Run as administrator", browse: "Browse",
+    noitems: "No items yet. Add one below.", newitem: "New item", newmenu: "New submenu", rootmenu: "The main menu",
+    folditems: "Fold menus", inadd: "+ Item", inmenu: "+ Submenu", hideit: "Hide", showit: "Show", renhint: "Double-click to rename",
+    up: "Move up", down: "Move down", del: "Delete", drag: "Drag to move", separator: "Separator",
     delmenu: "Delete this submenu and everything inside it?",
-    newmenu: "New submenu", itemsbad: "Shell rejected the items file, so the previous items were restored: ",
-    flavor: "Flavor", accent: "Accent", latte: "Latte (light)", mocha: "Mocha (dark)",
-    ctpapply: "Use this theme", ctphint: "Then press “Save & apply”.",
-    r0: "None", r1: "Small", r2: "Medium", r3: "Large", r4: "Full",
+    broken: "Not found", showfirst: "Show the first", p_cmd: "The program was not found: ", p_image: "The icon was not found: ",
+    p_args: "A file in the arguments was not found: ", p_new: "Suggested: ", p_none: "No replacement found. Pick it with Browse.",
+    p_fix: "Use the suggested paths",
+    g_menus: "Shell's ready menus", menushint: "Untick to hide a menu from the right-click menu, tick to show it.",
+    unlinkedmenus: "The menus file is not linked in shell.nss.", shown: "Shown",
+    setuphint: "The app needs a one-time setup before it can change the right-click menu. An administrator prompt will appear, and shell.nss is backed up as shell.nss.bak.",
+    setupbtn: "Set up now", setupdone: "Setup finished.",
+    notloaded: "This section could not be loaded, so saving it is blocked. Close the app and open it again. ",
+    fewer: "The list now has {b} items, but {a} were loaded. Save anyway and delete the rest from the menu?",
+    imptitle: "What will be added?", impok: "Add to my changes", cancel: "Cancel",
+    impdone: "Added to your changes. Review them, then save.", impsame: "This file holds nothing new.",
+    impjson: "The file was not imported: it is not a valid settings file.", impwarn: "Read the commands below before adding them: they run when you click the item.",
+    impdup: "Already in your list, skipped: ", impadmin: "Runs as administrator", imptheme: "Replaces your current theme.",
+  },
+  ar: {
+    r0: "بدون", r1: "صغير", r2: "متوسط", r3: "كبير", r4: "كامل", sections: "الأقسام", hidename: "اسم العنصر", settingsfile: "ملف الإعدادات",
+    pvempty: "لا شيء يظهر هنا",
+    saved: "تم الحفظ والتطبيق. اضغط بالزر الأيمن في أي مكان لترى الشكل الجديد.",
+    savedmanual: "تم الحفظ. لتطبيقه اضغط Ctrl مع الزر الأيمن على سطح المكتب.",
+    undone: "رجع كل شيء كما كان قبل آخر حفظ.",
+    undonemanual: "رجع كل شيء كما كان قبل آخر حفظ. لتطبيقه اضغط Ctrl مع الزر الأيمن على سطح المكتب.",
+    working: "جارٍ فحص الملفات ثم تطبيقها…", restarting: "جارٍ إعادة تشغيل Explorer…", applied: "أُعيد تشغيل Explorer.",
+    lost: "انقطع الاتصال بالبرنامج. أغلق هذه النافذة وافتح التطبيق من جديد.",
+    rejected: "رفض Shell أحد الملفات، فلم يتغير شيء في قائمتك. تعديلاتك ما زالت هنا: أصلح الخطأ ثم احفظ. ",
+    otherr: "طُبّق، لكن Shell سجّل خطأ في ملف آخر: ", undolose: "تعود الأقسام كلها إلى ما قبل آخر حفظ، وتُحذف تغييراتك غير المحفوظة أيضًا. لا رجعة في هذا. هل تتابع؟",
+    conflict: "حُفظت هذه الإعدادات من مكان آخر بعد أن حمّلتها هذه النافذة. الحفظ الآن يستبدل تلك النسخة. هل تتابع؟",
+    conflictkept: "لم يُحفظ شيء. تعديلاتك ما زالت هنا.",
+    undoask: "تعود الأقسام كلها إلى ما قبل آخر حفظ. لا رجعة في هذا. هل تتابع؟",
+    notitle: "يحتاج هذا العنصر إلى اسم قبل الحفظ.", nocmd: "يحتاج «{t}» إلى برنامج أو أمر قبل الحفظ.",
+    impskip: "لن تُستورد:", impreplace: "استبدل عناصري كلها بعناصر الملف", impicon: "الأيقونة: ", pvmenus: "قوائم Shell الجاهزة لا تُرسم في هذه المعاينة.",
+    hidden: "مخفي", remove: "حذف", nohide: "لا توجد عناصر مخفية بعد.",
+    badpat: "اكتب النص بين نجمتين ودون علامات تنصيص، مثل *VLC*",
+    noitems: "لا توجد عناصر بعد. أضف واحدًا من الأسفل.", newitem: "عنصر جديد", newmenu: "قائمة فرعية جديدة", rootmenu: "القائمة الرئيسية",
+    inadd: "+ عنصر", inmenu: "+ قائمة", hideit: "إخفاء", showit: "إظهار", renhint: "انقر مرتين لتغيير الاسم",
+    up: "نقل لأعلى", down: "نقل لأسفل", del: "حذف", drag: "اسحب للنقل", separator: "فاصل",
+    delmenu: "حذف هذه القائمة الفرعية وكل ما بداخلها؟",
+    broken: "غير موجود", p_cmd: "البرنامج غير موجود: ", p_image: "الأيقونة غير موجودة: ",
+    p_args: "ملف في الوسائط غير موجود: ", p_new: "المقترح: ", p_none: "لم أجد بديلًا. اختره بزر «تصفح».",
+    p_fix: "استعمل المسارات المقترحة",
+    setupdone: "اكتمل الإعداد.", shown: "ظاهرة",
+    notloaded: "تعذّر تحميل هذا القسم، فحفظه معطّل. أغلق التطبيق وافتحه من جديد. ",
+    fewer: "في القائمة الآن {b} عنصرًا، وكان المحمَّل {a}. هل تحفظ وتحذف الباقي من القائمة؟",
+    impdone: "أُضيف إلى تعديلاتك. راجعها ثم احفظ.", impsame: "لا جديد في هذا الملف.",
+    impjson: "لم أستورد الملف: ليس ملف إعدادات صالحًا.", impwarn: "اقرأ الأوامر قبل إضافتها: تعمل عند الضغط على العنصر.",
+    impdup: "موجودة عندك أصلًا، ولن تتكرر: ", impadmin: "يعمل كمسؤول", imptheme: "يستبدل ثيمك الحالي.",
   },
 };
-const AR = { r0: "بدون", r1: "صغير", r2: "متوسط", r3: "كبير", r4: "كامل",
-  saved: "تم الحفظ والتطبيق. اضغط بالزر الأيمن في أي مكان لترى الشكل الجديد.", undone: "رجعت النسخة السابقة وطُبّقت.",
-  restarting: "جارٍ التطبيق… يُعاد تشغيل Explorer", lost: "انقطع الاتصال بالبرنامج. أغلق هذه النافذة وافتح التطبيق من جديد.",badfile: "رفض Shell ملف الثيم، فأرجعت النسخة السابقة: ",
-  otherr: "طُبّق، لكن Shell سجّل خطأ في ملف آخر: ", applied: "أُعيد تشغيل Explorer.",
-  hidden: "مخفي", remove: "حذف", hidesaved: "حُفظت العناصر المخفية وطُبّقت.", nohide: "لا توجد عناصر مخفية بعد.",
-  badpat: "اكتب النص بين نجمتين ودون علامات تنصيص، مثل *VLC*",
-  itemssaved: "حُفظت عناصرك وطُبّقت.", noitems: "لا توجد عناصر بعد. أضف واحدًا من الأسفل.", newitem: "عنصر جديد",
-  setupdone: "اكتمل الإعداد.", shown: "ظاهرة", menussaved: "حُفظت القوائم وطُبّقت.", menusbad: "رفض Shell ملف القوائم، فأرجعت الحالة السابقة: ",
-  itemsnotloaded: "تعذّر تحميل عناصرك، فالحفظ معطّل. أغلق التطبيق وافتحه من جديد.",
-  fewer: "في القائمة الآن {b} عنصرًا، وكان المحمَّل {a}. هل تحفظ وتحذف الباقي من القائمة؟",
-  inadd: "+ عنصر", inmenu: "+ قائمة", hideit: "إخفاء", showit: "إظهار", renhint: "انقر مرتين لتغيير الاسم",
-  delmenu: "حذف هذه القائمة الفرعية وكل ما بداخلها؟",
-  newmenu: "قائمة فرعية جديدة", itemsbad: "رفض Shell ملف العناصر، فأرجعت العناصر السابقة: " };
+const $ = (id) => document.getElementById(id);
+const all = (sel) => document.querySelectorAll(sel);
+let lang = "__LANG__";
+const tr = (k) => T[lang][k] || k;
+// [واحد، اثنان، 3-10، 11 فأكثر] بالعربية، و[واحد، أكثر] بالإنجليزية
+const PLURALS = {
+  dirty: { ar: ["تغيير واحد غير محفوظ", "تغييران غير محفوظين", "{n} تغييرات غير محفوظة", "{n} تغييرًا غير محفوظ"], en: ["1 unsaved change", "{n} unsaved changes"] },
+  brokenn: { ar: ["عنصر واحد يشير إلى ملف غير موجود.", "عنصران يشيران إلى ملفات غير موجودة.", "{n} عناصر تشير إلى ملفات غير موجودة.", "{n} عنصرًا يشير إلى ملفات غير موجودة."], en: ["1 item points to a missing file.", "{n} items point to missing files."] },
+};
+function plural(key, n) {
+  const f = PLURALS[key][lang], i = lang === "en" ? Math.min(n, 2) - 1 : n < 3 ? n - 1 : n % 100 >= 3 && n % 100 <= 10 ? 2 : 3;
+  return f[i].replace("{n}", n);
+}
 
-let lang = "ar";
-try { lang = localStorage.getItem("lang") || "ar"; } catch (e) {}
-const tr = (k) => (lang === "en" ? T.en[k] : AR[k]) || k;
+// ---------- الحالة: الأقسام الأربعة ونسختها المحفوظة ----------
+let theme = {}, myItems = [], shellMenus = {}, hideItems = [];
+let selNode = null, problems = new Map();
+const base = {}, sectionOk = {};
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const flat = (o, p = "", out = {}) => {
+  if (o && typeof o === "object") Object.keys(o).forEach((k) => flat(o[k], p + "." + k, out));
+  else out[p] = String(o).toLowerCase();
+  return out;
+};
+const diffKeys = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]).length;
+// المقارنة بالمحتوى لا بالاسم: ثيم معدَّل يبقى اسمه كما هو
+const themeKey = (t) => { const f = flat(t); delete f[".name"]; return JSON.stringify(Object.entries(f).sort()); };
 
-let theme = {}, savedJson = "";
+function itemsBase() {
+  const m = new Map();
+  const walk = (list, parent) => list.forEach((it, i) => { m.set(it, { own: ownKey(it), parent, i }); if (it.children) walk(it.children, it); });
+  walk(myItems, null);
+  return m;
+}
+// القيم الفارغة والافتراضية لا تُحسب تغييرًا
+const ownKey = (it) => JSON.stringify(Object.keys(it).filter((k) => k !== "children" && it[k] && !(k === "where" && it[k] === "all")).sort().map((k) => [k, it[k]]));
+function itemsDiff() {
+  const now = itemsBase(), old = base.items; let n = 0;
+  const lists = new Map();
+  now.forEach((v, it) => {
+    const o = old.get(it);
+    if (!o || o.own !== v.own || o.parent !== v.parent) n++;
+    if (o && o.parent === v.parent) lists.set(v.parent, [...(lists.get(v.parent) || []), o.i]);
+  });
+  old.forEach((v, it) => { if (!now.has(it)) n++; });
+  lists.forEach((l) => { if (l.some((x, i) => i && x < l[i - 1])) n++; });  // ترتيب تغيّر داخل القائمة نفسها
+  return n;
+}
+// مربع واحد قد يكتب مفتاحين، فيُحسب تغييرًا واحدًا
+const shown = (t) => { const f = flat(t); all("[data-also]").forEach((el) => delete f["." + el.dataset.also]); return f; };
+const hideMap = (l) => Object.fromEntries(l.map((h) => [h.find || "id." + h.id, h.hidden !== false]));
+const DIFF = {
+  theme: () => { const k = themeKey(theme); return k === themeKey(base.theme) ? 0 : PRESETS.some((p) => themeKey(p.theme) === k) ? 1 : Math.max(1, diffKeys(shown(theme), shown(base.theme))); },
+  items: itemsDiff,
+  menus: () => diffKeys(shellMenus, base.menus),
+  hide: () => diffKeys(hideMap(hideItems), base.hide),
+};
+const CURRENT = { theme: () => theme, items: () => myItems, menus: () => shellMenus, hide: () => hideItems };
+const dirty = () => Object.fromEntries(Object.keys(DIFF).map((k) => [k, sectionOk[k] ? DIFF[k]() : 0]));
+
+const loadError = {}, revs = {};
+function showLoadErrors() {
+  Object.keys(loadError).forEach((k) => { if (loadError[k]) $("unlinked" + k).textContent = tr("notloaded") + loadError[k][lang === "en" ? 1 : 0]; });
+}
+function setSection(name, r) {
+  sectionOk[name] = r.ok;
+  const warn = $("unlinked" + name);
+  loadError[name] = r.error; revs[name] = r.rev;
+  if (name === "items") ["addItem", "addMenu", "addSep"].forEach((id) => ($(id).disabled = !r.ok));
+  if (name === "hide") $("addhide").disabled = !r.ok;
+  if (!r.ok) { warn.hidden = false; showLoadErrors(); return; }
+  warn.hidden = r.linked;
+  if (name === "theme") { theme = r.data; base.theme = clone(theme); fillControls(); }
+  else if (name === "menus") { shellMenus = r.data; base.menus = clone(r.data); }
+  else if (name === "hide") { hideItems = r.data; base.hide = hideMap(r.data); }
+  else {
+    const path = selNode && pathOf(selNode);
+    myItems = r.data; base.items = itemsBase();
+    selNode = path && nodeAt(path); problems = new Map();
+  }
+}
+function setSections(sections, keep = {}) {
+  Object.keys(DIFF).forEach((k) => (keep[k] && sections[k].ok ? ($("unlinked" + k).hidden = sections[k].linked, revs[k] = sections[k].rev) : setSection(k, sections[k])));
+  renderItems(); renderHide(); renderMenus(); changed(); checkItems();
+}
+// بعد أي تعديل: المعاينة، وعدد التغييرات، وعلامات الأقسام
+function changed() {
+  applyTheme(); renderPreview(); renderDirty();
+  const key = themeKey(theme);
+  all(".preset").forEach((b, i) => { const on = themeKey(PRESETS[i].theme) === key; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
+}
+function renderDirty() {
+  const d = dirty(), n = Object.values(d).reduce((a, b) => a + b, 0);
+  $("dirty").textContent = n ? plural("dirty", n) : "";
+  $("dirty").className = n ? "dirty" : "hint";
+  $("save").disabled = !n;
+  all("#nav [data-tab]").forEach((b) => {
+    b.querySelector(".count")?.remove();
+    if (d[b.dataset.tab]) { const s = document.createElement("span"); s.className = "count"; s.textContent = d[b.dataset.tab]; b.append(s); }
+  });
+  return n;
+}
+function edited() { msg(""); changed(); }
 
 // ---------- مسارات القيم ----------
-function getK(path) {
-  return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), theme);
-}
+function getK(path) { return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), theme); }
 function setK(path, v) {
   const ks = path.split("."); let o = theme;
   ks.slice(0, -1).forEach((k, i) => {
@@ -394,102 +678,89 @@ const isHex = (s) => /^#[0-9A-Fa-f]{6}$/.test(s);
 function setAll(el, v) {
   setK(el.dataset.k, v);
   if (el.dataset.also) setK(el.dataset.also, v);
-  changed();
+  edited();
 }
-document.querySelectorAll(".color").forEach((box) => {
+all(".color").forEach((box) => {
   box.innerHTML = '<input type="color"><input type="text" maxlength="7" spellcheck="false">';
   const [pick, hex] = box.children;
   pick.oninput = () => { hex.value = pick.value.toUpperCase(); setAll(box, hex.value); };
-  hex.oninput = () => { if (isHex(hex.value)) { pick.value = hex.value; setAll(box, hex.value.toUpperCase()); } };
+  hex.oninput = () => { const v = hex.value.trim().replace(/^#?/, "#"); if (isHex(v)) { pick.value = v; setAll(box, v.toUpperCase()); } };
+  hex.onchange = () => { hex.value = pick.value.toUpperCase(); };  // الناقص يعود إلى آخر لون صالح
 });
-document.querySelectorAll(".range").forEach((box) => {
+all(".range").forEach((box) => {
   box.innerHTML = `<input type="range" min="${box.dataset.min}" max="${box.dataset.max}" step="1"><output></output>`;
   const [r, out] = box.children;
   r.oninput = () => { out.textContent = String(r.value); setAll(box, Number(r.value)); };
 });
-document.querySelectorAll("select.radius").forEach((s) => {
+all("select.radius").forEach((s) => {
   s.innerHTML = [0, 1, 2, 3, 4].map((n) => `<option value="${n}" data-t="r${n}"></option>`).join("");
 });
-document.querySelectorAll("select[data-k]").forEach((s) => (s.onchange = () => setAll(s, Number(s.value))));
-document.querySelectorAll("input[type=checkbox][data-k]").forEach((c) => (c.onchange = () => setAll(c, c.checked)));
-document.querySelectorAll("input[type=text][data-k]").forEach((i) => (i.oninput = () => setAll(i, i.value.trim())));
+all("select[data-k]").forEach((s) => (s.onchange = () => setAll(s, Number(s.value))));
+all("input[type=checkbox][data-k]").forEach((c) => (c.onchange = () => setAll(c, c.checked)));
+all("input[type=text][data-k]").forEach((i) => (i.oninput = () => setAll(i, i.value.trim())));
 
 function fillControls() {
-  document.querySelectorAll(".color").forEach((box) => {
+  all(".color").forEach((box) => {
     const v = String(getK(box.dataset.k) || "#000000").slice(0, 7).toUpperCase();
     box.children[0].value = isHex(v) ? v : "#000000"; box.children[1].value = v;
   });
-  document.querySelectorAll(".range").forEach((box) => {
+  all(".range").forEach((box) => {
     const v = getK(box.dataset.k) ?? Number(box.dataset.min);
     box.children[0].value = v; box.children[1].textContent = String(v);
   });
-  document.querySelectorAll("select[data-k]").forEach((s) => (s.value = String(getK(s.dataset.k) ?? 0)));
-  document.querySelectorAll("input[type=checkbox][data-k]").forEach((c) => (c.checked = getK(c.dataset.k) !== false));
-  document.querySelectorAll("input[type=text][data-k]").forEach((i) => (i.value = getK(i.dataset.k) || ""));
+  all("select[data-k]").forEach((s) => (s.value = String(getK(s.dataset.k) ?? 0)));
+  all("input[type=checkbox][data-k]").forEach((c) => (c.checked = getK(c.dataset.k) !== false));
+  all("input[type=text][data-k]").forEach((i) => (i.value = getK(i.dataset.k) || ""));
 }
 
 // ---------- الثيمات الجاهزة ----------
-function renderPresets() {
-  const box = document.getElementById("presets");
-  box.innerHTML = "";
-  PRESETS.forEach((p) => {
-    const t = p.theme, b = document.createElement("button");
-    b.type = "button"; b.className = "preset" + (theme.name === p.id ? " active" : "");
-    b.innerHTML = `<span class="sw">${[t.background.color, t.item.back.select, t.border.color, t.item.text.normal]
-      .map((c) => `<i style="background:${c}"></i>`).join("")}</span><span>${lang === "en" ? p.en : p.ar}</span>`;
-    b.onclick = () => {
-      theme = JSON.parse(JSON.stringify(t));
-      fillControls(); changed();
-    };
-    box.appendChild(b);
+function swatch(t) {
+  const s = document.createElement("span");
+  s.className = "sw";
+  [t.background?.color, t.item?.back?.select, t.border?.color, t.item?.text?.normal].forEach((c) => {
+    const i = document.createElement("i"); i.style.background = String(c || "").slice(0, 7); s.append(i);
   });
+  return s;
 }
+function useTheme(t) {
+  theme = clone(t);
+  $("stage").classList.add("morph");
+  setTimeout(() => $("stage").classList.remove("morph"), 400);
+  fillControls(); edited();
+}
+function renderPresets() {
+  $("presets").replaceChildren(...PRESETS.map((p) => {
+    const b = document.createElement("button"), name = document.createElement("span");
+    b.type = "button"; b.className = "preset"; name.textContent = p[lang];
+    b.append(swatch(p.theme), name);
+    b.onclick = () => useTheme(p.theme);
+    return b;
+  }));
+}
+const ctpF = $("ctpFlavor"), ctpA = $("ctpAccent");
+const ctpTheme = () => CATPPUCCIN[ctpF.value][ctpA.value];
+function ctpRender() {
+  const keep = ctpA.value || "mauve";
+  ctpA.innerHTML = Object.keys(CATPPUCCIN[ctpF.value]).sort()
+    .map((a) => `<option value="${a}">${a[0].toUpperCase() + a.slice(1)}</option>`).join("");
+  ctpA.value = CATPPUCCIN[ctpF.value][keep] ? keep : "mauve";
+  ctpSwatch();
+}
+const ctpSwatch = () => $("ctpSwatch").replaceChildren(...swatch(ctpTheme()).children);
+ctpF.onchange = ctpRender; ctpA.onchange = ctpSwatch;
+$("ctpApply").onclick = () => useTheme(ctpTheme());
+ctpF.value = "mocha"; ctpRender();
 
 // ---------- المعاينة ----------
-const ICONS = {
-  view: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5" class="ac"/>',
-  sort: '<path d="M7 4v16M3 8l4-4 4 4"/><path d="M17 20V4M13 16l4 4 4-4" class="ac"/>',
-  refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',
-  more: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 14l8-8M13 6h5v5" class="ac"/>',
-  dev: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/><path d="M13 5l-2 14" class="ac"/>',
-  paste: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 3h6v4H9z"/>',
-  term: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10l3 2-3 2M12 15h5" class="ac"/>',
-  new: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
-  display: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="18" cy="17" r="3" class="ac"/>',
-  brush: '<path d="M14 4l6 6-8 8H6v-6z"/><path d="M4 20l2-2" class="ac"/>',
-  large: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M3 19h18"/>',
-  small: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
-  arrange: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 12h6"/>',
-};
-const MAIN = [
-  ["view", "View", ">", "sel"], ["sort", "Sort by", ">"], ["refresh", "Refresh"], ["more", "More options", ">"],
-  ["dev", "Develop", ">"], "-", ["paste", "Paste", "", "dis"], ["term", "Open in Terminal"], "-",
-  ["new", "New", ">"], "-", ["display", "Display settings"], ["brush", "Personalize"],
-];
-const SUB = [
-  ["large", "Large icons"], [null, "Medium icons", "●"], ["small", "Small icons", "", "sel"], "-",
-  ["arrange", "Auto arrange icons", "", "dis"], ["arrange", "Align icons to grid", "", "dis"],
-];
-function menuHtml(items, cls) {
-  return `<div class="pv ${cls}">` + items.map((it) => {
-    if (it === "-") return '<div class="sep"></div>';
-    const [ic, label, sym, st] = it;
-    const svg = ic ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[ic]}</svg>` : "";
-    const symHtml = sym === ">" ? "›" : sym === "●" ? "" : "";
-    const lead = sym === "●" ? '<span class="ic sym" style="justify-content:center;align-items:center;font-size:.6em">●</span>'
-                             : `<span class="ic${ic ? "" : " noimg"}">${svg}</span>`;
-    return `<div class="it ${st || ""}">${lead}<span class="lbl">${label}</span><span class="sym">${symHtml}</span></div>`;
-  }).join("") + "</div>";
-}
 function hexA(hex, op) {
   const a = Math.round(Math.max(0, Math.min(100, op ?? 100)) * 2.55).toString(16).padStart(2, "0");
   return String(hex || "#000000").slice(0, 7) + a;
 }
 const RAD_ITEM = [0, 3, 5, 8, 12], RAD_MENU = [0, 4, 8, 11, 16];
-function renderPreview() {
+// متغيرات فقط دون إعادة رسم، فتتحول الألوان بنعومة وتبقى القوائم الفرعية مفتوحة
+function applyTheme() {
   const g = (p, d) => getK(p) ?? d;
-  const st = document.getElementById("stage");
-  const s = st.style;
+  const s = $("stage").style;
   const fx = Number(g("background.effect", 0));
   const op = fx === 1 ? Math.min(g("background.opacity", 100), 70) : fx >= 2 ? Math.min(g("background.opacity", 100), 82) : g("background.opacity", 100);
   const vars = {
@@ -517,21 +788,36 @@ function renderPreview() {
     vars["--bgc"] = `linear-gradient(${deg}deg, ${grad.stop.map((st) => `${st[1]} ${Number(st[0]) * 100}%`).join(", ")})`;
   }
   Object.entries(vars).forEach(([k, v]) => s.setProperty(k, String(v)));
-  // عناصري الخاصة الحقيقية مكان Develop النموذجي؛ & في Shell علامة اختصار لا تُعرض
-  const esc = (t) => String(t || "").replace(/&(?!&)/g, "").replace(/[<>"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const mine = myItems.map((it) => it.type === "sep" ? "-" : [it.type === "menu" ? "dev" : null, esc(it.title), it.type === "menu" ? ">" : ""]);
-  st.innerHTML = menuHtml(MAIN.flatMap((it) => it[0] === "dev" ? mine : [it]), "") + menuHtml(SUB, "sub");
-  if (g("image.enabled", true) === false) st.querySelectorAll(".pv .ic:not(.sym)").forEach((e) => (e.style.visibility = "hidden"));
+  $("stage").classList.toggle("noicons", g("image.enabled", true) === false);
 }
+// & في Shell علامة اختصار لا تُعرض
+const preview = new MenuPreview($("stage"), (e) => e[lang] || String(e.label || "").replace(/&(?!&)/g, ""));
+function renderPreview() {
+  const place = $("ctxplace").value;
+  $("ctxextbox").hidden = place !== "file";
+  preview.show(previewEntries(myItems, { place, ext: $("ctxext").value, shift: $("ctxshift").checked }, hideItems), tr("pvempty"));
+}
+["ctxplace", "ctxext", "ctxshift"].forEach((id) => ($(id).oninput = renderPreview));
+addEventListener("resize", () => preview.fit());
 
-// ---------- الحالة ----------
-function changed() {
-  renderPreview();
-  document.getElementById("dirty").hidden = JSON.stringify(theme) === savedJson;
-  document.querySelectorAll(".preset").forEach((b, i) => b.classList.toggle("active", PRESETS[i].id === theme.name));
+// ---------- الأقسام ----------
+let tab = "theme";
+function showTab(name) {
+  tab = name; document.body.dataset.tab = name;
+  all("#nav [data-tab]").forEach((b) => (b.dataset.tab === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
+  // «معاينة» قسم في النافذة الضيقة فقط؛ إن وُسّعت يبقى آخر قسم ظاهرًا بجانبها
+  if (name !== "preview") all("#sections [data-s]").forEach((s) => (s.hidden = s.dataset.s !== name));
+  if (name !== "preview") $("pvmenus").hidden = name !== "menus";
+  scrollTo(0, 0); preview.fit(); renderBroken();
 }
+all("#nav [data-tab]").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+matchMedia("(max-width: 900px)").addEventListener("change", (e) => {
+  if (!e.matches && tab === "preview") showTab([...all("#sections [data-s]")].find((s) => !s.hidden).dataset.s);
+});
+
+// ---------- الخادم والرسائل ----------
 function msg(text, kind) {
-  const m = document.getElementById("msg");
+  const m = $("msg");
   m.textContent = text; m.className = "msg " + (kind || "ok"); m.hidden = !text;
 }
 async function api(path, body) {
@@ -540,285 +826,521 @@ async function api(path, body) {
   try { return await (await fetch(path, opt)).json(); }
   catch (e) { return { ok: false, error: tr("lost") }; }  // البرنامج توقف والنافذة بقيت
 }
-function applyLang() {
-  document.documentElement.lang = lang; document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
-  document.querySelectorAll("[data-t]").forEach((el) => {
-    if (!el.dataset.ar) el.dataset.ar = el.textContent;
-    el.textContent = lang === "en" ? (T.en[el.dataset.t] || el.dataset.ar) : (AR[el.dataset.t] || el.dataset.ar);
-  });
-  document.title = lang === "en" ? "Menu Theme" : "ثيم القائمة";
-  document.getElementById("lang").textContent = lang === "en" ? "العربية" : "English";
-  renderPresets();
-  // القوائم المبنية بالكود تحمل نصوصًا مترجمة، فتُعاد بعد تبديل اللغة
-  renderItems(); renderHide(); renderMenus();
-}
-document.getElementById("lang").onclick = () => {
-  lang = lang === "en" ? "ar" : "en";
-  try { localStorage.setItem("lang", lang); } catch (e) {}
-  applyLang();
-};
-
-async function load() {
-  const r = await api("/api/theme");
-  if (!r.ok) return msg(r.error, "err");
-  theme = r.theme; savedJson = JSON.stringify(theme);
-  document.getElementById("unlinked").hidden = r.linked;
-  document.getElementById("file").textContent = r.file;
-  fillControls(); renderPresets(); changed();
-}
-
-// كل حفظ يعيد تشغيل Explorer وينتظر نتيجة السجل، فنعطّل الأزرار حتى ينتهي
-async function busy(fn) {
-  const btns = document.querySelectorAll("button");
-  btns.forEach((b) => (b.disabled = true));
-  msg(tr("restarting"), "warn");
-  try { await fn(); } finally { btns.forEach((b) => (b.disabled = false)); }
+// أثناء العمل لا تُقبل أي ضغطة، والرسالة تبقى مقروءة
+async function busy(text, fn) {
+  const parts = [document.querySelector(".topbar"), document.querySelector("main"), document.querySelector(".savebar .actions")];
+  const focus = document.activeElement;
+  $("opts").hidePopover();
+  parts.forEach((p) => (p.inert = true));
+  msg(tr(text), "warn");
+  try { await fn(); } finally { parts.forEach((p) => (p.inert = false)); (focus.isConnected && !focus.disabled ? focus : $("msg")).focus({ preventScroll: true }); }
 }
 function report(r, okText) {
   if (!r.ok) return msg(r.error, "err");
-  if (r.reverted) return msg(tr("badfile") + r.errors[0], "err");
+  if (r.rejected) return msg(tr("rejected") + r.errors[0], "err");
   if (r.errors && r.errors.length) return msg(tr("otherr") + r.errors[0], "warn");
-  msg(okText, "ok");
+  msg(tr(okText + (r.applied === "manual" ? "manual" : "")), "ok");
 }
-
-document.getElementById("save").onclick = () => busy(async () => {
-  const r = await api("/api/save", { theme });
-  if (r.ok) { theme = r.theme; savedJson = JSON.stringify(theme); fillControls(); changed(); }
-  report(r, tr("saved"));
-});
-document.getElementById("undo").onclick = () => busy(async () => {
-  const r = await api("/api/undo", {});
-  if (r.ok) { theme = r.theme; savedJson = JSON.stringify(theme); fillControls(); changed(); }
-  report(r, tr("undone"));
-});
-document.getElementById("restart").onclick = () => busy(async () => {
-  report(await api("/api/restart", {}), tr("applied"));
-});
-
-// ---------- Catppuccin: نكهة + لون ----------
-const ctpF = document.getElementById("ctpFlavor"), ctpA = document.getElementById("ctpAccent");
-function ctpTheme() { return CATPPUCCIN[ctpF.value][ctpA.value]; }
-function ctpRender() {
-  const keep = ctpA.value || "mauve";
-  ctpA.innerHTML = Object.keys(CATPPUCCIN[ctpF.value]).sort()
-    .map((a) => `<option value="${a}">${a[0].toUpperCase() + a.slice(1)}</option>`).join("");
-  ctpA.value = CATPPUCCIN[ctpF.value][keep] ? keep : "mauve";
-  ctpSwatchUpdate();
+function took(r) {
+  if (r.sections) setSections(r.sections);
+  if ("canUndo" in r) $("undo").disabled = !r.canUndo;
 }
-function ctpSwatchUpdate() {
-  const t = ctpTheme();
-  document.getElementById("ctpSwatch").innerHTML = [t.background.color, t.item.back.select, t.border.color, t.item.text.normal]
-    .map((c) => `<i style="background:${c}"></i>`).join("");
+const countItems = (list) => list.reduce((n, it) => n + 1 + countItems(it.children || []), 0);
+// أول عنصر ظاهر بلا اسم أو بلا أمر
+function unfinished(list) {
+  for (const it of list) {
+    if (it.hidden || it.type === "sep") continue;
+    const bad = !it.title?.trim() || (it.type === "item" && !it.cmd?.trim()) ? it : unfinished(it.children || []);
+    if (bad) return bad;
+  }
 }
-ctpF.onchange = ctpRender;
-ctpA.onchange = ctpSwatchUpdate;
-document.getElementById("ctpApply").onclick = () => {
-  theme = JSON.parse(JSON.stringify(ctpTheme()));
-  fillControls(); changed();
-};
-ctpF.value = "mocha"; ctpRender();
-
-// ---------- عناصري الخاصة ----------
-let myItems = [], selPath = null;  // selPath: مصفوفة مواقع، مثل [2, 0] = العنصر الأول داخل القائمة الثالثة
-function nodeAt(path) {
-  let list = myItems, node = null;
-  path.forEach((i, d) => { node = list[i]; if (d < path.length - 1) list = node.children; });
-  return node;
-}
-function listOf(path) { return path.length === 1 ? myItems : nodeAt(path.slice(0, -1)).children; }
-function renderItems() {
-  const box = document.getElementById("itree");
-  box.innerHTML = "";
-  if (!myItems.length) box.innerHTML = `<p class="hint">${tr("noitems")}</p>`;
-  const draw = (list, base, parent) => list.forEach((it, i) => {
-    const path = base.concat(i);
-    const row = document.createElement("div");
-    row.className = "irow" + (selPath && selPath.join() === path.join() ? " sel" : "") + (it.hidden ? " off" : "");
-    const kind = it.type === "menu" ? "▸" : it.type === "sep" ? "—" : "•";
-    row.innerHTML = `<span class="kind">${kind}</span>` +
-      (it.type === "sep" ? '<span class="sepline"></span>' : `<span class="ttl" title="${tr("renhint")}"></span>`) +
-      (it.type === "menu" ? `<button type="button" data-a="in">${tr("inadd")}</button><button type="button" data-a="inmenu">${tr("inmenu")}</button>` : "") +
-      `<button type="button" data-a="hide">${tr(it.hidden ? "showit" : "hideit")}</button>` +
-      '<button type="button" data-a="up">↑</button><button type="button" data-a="down">↓</button><button type="button" data-a="del">✕</button>';
-    if (it.type !== "sep") {
-      const ttl = row.querySelector(".ttl");
-      ttl.textContent = it.title || "…";
-      ttl.ondblclick = () => {
-        ttl.contentEditable = "plaintext-only"; ttl.focus();
-        document.getSelection().selectAllChildren(ttl);
-        const old = it.title;
-        ttl.oninput = () => { it.title = ttl.textContent.trim() || old; };
-        ttl.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); renderItems(); } else if (e.key === "Escape") { it.title = old; renderItems(); } };
-        ttl.onblur = () => renderItems();
-      };
+$("save").onclick = () => {
+  const d = dirty(), names = Object.keys(d).filter((k) => d[k]);
+  if (!names.length) return;
+  const bad = d.items && unfinished(myItems);
+  if (bad) {
+    showTab("items"); openItem(bad);
+    const field = bad.title?.trim() ? "cmd" : "title";
+    document.querySelector(`#ieditor [data-i=${field}]`).focus();
+    return msg(tr("no" + field).replace("{t}", nameOf(bad)), "err");
+  }
+  // حماية: سؤال قبل حفظ عناصر أقل مما حُمِّل (حدث أن ظهرت القائمة فارغة)
+  const now = countItems(myItems), was = d.items ? base.items.size : 0;
+  if (now < was && !confirm(tr("fewer").replace("{a}", was).replace("{b}", now))) return;
+  busy("working", async () => {
+    const changes = Object.fromEntries(names.map((k) => [k, CURRENT[k]()]));
+    let r = await api("/api/save", { changes, revs });
+    if (r.conflict) {
+      if (!confirm(tr("conflict"))) return msg(tr("conflictkept"), "warn");
+      r = await api("/api/save", { changes });
     }
-    row.onclick = (e) => {
-      const a = e.target.dataset && e.target.dataset.a;
-      if (!a && e.target.isContentEditable) return;
-      const l = listOf(path);
-      if (a === "up" && i > 0) { [l[i - 1], l[i]] = [l[i], l[i - 1]]; selPath = base.concat(i - 1); }
-      else if (a === "down" && i < l.length - 1) { [l[i + 1], l[i]] = [l[i], l[i + 1]]; selPath = base.concat(i + 1); }
-      else if (a === "del") { if (it.children && it.children.length && !confirm(tr("delmenu"))) return; l.splice(i, 1); selPath = null; }
-      else if (a === "hide") it.hidden = !it.hidden;
-      else if (a === "in" || a === "inmenu") { selPath = path; return document.getElementById(a === "in" ? "addItem" : "addMenu").click(); }
-      else if (!a) selPath = path;
-      renderItems();
-    };
-    parent.appendChild(row);
+    if (r.ok) took(r);
+    report(r, "saved");
+  });
+};
+$("undo").onclick = () => {
+  if (!confirm(tr(renderDirty() ? "undolose" : "undoask"))) return;
+  busy("working", async () => { const r = await api("/api/undo", {}); if (r.ok) took(r); report(r, "undone"); });
+};
+$("restart").onclick = () => busy("restarting", async () => report(await api("/api/restart", {}), "applied"));
+addEventListener("beforeunload", (e) => { if (renderDirty()) e.preventDefault(); });
+
+// ---------- عناصري ----------
+function walkItems(fn, list = myItems, parent = null) {
+  list.forEach((it, i) => { fn(it, list, i, parent); if (it.children) walkItems(fn, it.children, it); });
+}
+function placeOf(node) { let out = null; walkItems((it, list, i, parent) => { if (it === node) out = { list, i, parent }; }); return out; }
+function pathOf(node) { const p = placeOf(node); return p ? (p.parent ? pathOf(p.parent) : []).concat(p.i) : null; }
+function nodeAt(path) { return path.reduce((n, i) => (n ? (n.children || [])[i] : null), { children: myItems }) || null; }
+const nameOf = (it) => (it.type === "sep" ? tr("separator") : it.title || "…");
+const rowOf = new Map();  // العنصر ← صفّه
+
+function labelRow(row) {
+  const it = row.node;
+  if (it.type !== "sep") row.querySelector("bdi").textContent = nameOf(it);
+  ["up", "down", "del", "hide"].forEach((a) => row.querySelector(`[data-a=${a}]`)
+    .setAttribute("aria-label", (a === "hide" ? tr(it.hidden ? "showit" : "hideit") : tr(a)) + ": " + nameOf(it)));
+}
+function renderItems(animate) {
+  const box = $("itree"), ed = $("ieditor");
+  const before = new Map([...rowOf].map(([n, r]) => [n, r.getBoundingClientRect().top]));
+  const act = document.activeElement, fNode = act?.closest?.(".irow")?.node, fAct = act?.dataset?.a;
+  box.after(ed); box.replaceChildren(); rowOf.clear();
+  if (!myItems.length && sectionOk.items) { const p = document.createElement("p"); p.className = "hint"; p.textContent = tr("noitems"); box.append(p); }
+  const draw = (list, parent) => list.forEach((it) => {
+    const row = document.createElement("div");
+    row.node = it; rowOf.set(it, row);
+    row.className = "irow" + (it === selNode ? " sel" : "") + (it.hidden ? " off" : "");
+    const btn = (a, text) => `<button type="button" data-a="${a}">${text}</button>`;
+    row.innerHTML = '<span class="grip" aria-hidden="true">⠿</span>' +
+      `<span class="kind" aria-hidden="true">${it.type === "menu" ? "▸" : it.type === "sep" ? "" : "•"}</span>` +
+      `<button type="button" class="${it.type === "sep" ? "ttl sepline" : "ttl"}" data-a="pick"><bdi></bdi></button><span class="broken" hidden></span><span class="acts">` +
+      (it.type === "menu" ? btn("in", tr("inadd")) + btn("inmenu", tr("inmenu")) : "") +
+      btn("hide", tr(it.hidden ? "showit" : "hideit")) + btn("up", "↑") + btn("down", "↓") + btn("del", "✕") + "</span>";
+    const ttl = row.querySelector(".ttl");
+    if (it.type === "sep") ttl.setAttribute("aria-label", nameOf(it)); else { ttl.title = tr("renhint"); ttl.setAttribute("aria-expanded", it === selNode); }
+    row.querySelector(".grip").title = tr("drag");
+    labelRow(row);
+    parent.append(row);
     if (it.type === "menu") {
       const kids = document.createElement("div");
-      kids.className = "ikids";
-      parent.appendChild(kids);
-      draw(it.children || (it.children = []), path, kids);
+      kids.className = "ikids"; parent.append(kids);
+      draw(it.children || (it.children = []), kids);
     }
   });
-  draw(myItems, [], box);
+  draw(myItems, box);
+  renderBroken(); fillEditor();
+  if (animate) before.forEach((top, n) => {
+    const r = rowOf.get(n), dy = r ? top - r.getBoundingClientRect().top : 0;
+    if (Math.abs(dy) > 1) r.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.2,.7,.3,1)" });
+  });
+  const back = fNode && rowOf.get(fNode);
+  if (back && fAct) back.querySelector(`[data-a=${fAct}]`).focus({ preventScroll: !animate });
+}
+function itemsEdited(animate) { renderItems(animate); edited(); checkItems(); }
+function select(node) {
+  const mark = (on) => {
+    const row = rowOf.get(selNode);
+    row?.classList.toggle("sel", on);
+    if (row && selNode.type !== "sep") row.querySelector(".ttl").setAttribute("aria-expanded", on);
+  };
+  mark(false); selNode = node; mark(true);
   fillEditor();
-  renderPreview();
 }
+$("itree").onclick = (e) => {
+  const row = e.target.closest(".irow");
+  if (!row || e.target.matches("input")) return;
+  const it = row.node, a = e.target.closest("[data-a]")?.dataset.a, { list, i } = placeOf(it);
+  if (a === "up" || a === "down") {
+    const j = i + (a === "up" ? -1 : 1);
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]]; selNode = it; itemsEdited(true);
+  } else if (a === "del") {
+    if (it.children && it.children.length && !confirm(tr("delmenu"))) return;
+    list.splice(i, 1);
+    if (!placeOf(selNode)) selNode = null;
+    itemsEdited(true);
+    const next = list[Math.min(i, list.length - 1)];
+    (next ? rowOf.get(next).querySelector(".ttl") : $("addItem")).focus();
+  } else if (a === "hide") { it.hidden = !it.hidden; itemsEdited(); }
+  else if (a === "in" || a === "inmenu") { selNode = it; addNode(newNode(a === "in" ? "item" : "menu")); }
+  else if (!a || it !== selNode) select(it);
+};
+function rename(row) {
+  const it = row.node, ttl = row.querySelector(".ttl");
+  if (it.type === "sep") return;
+  const inp = document.createElement("input");
+  inp.type = "text"; inp.className = "ttl"; inp.value = it.title || ""; inp.setAttribute("aria-label", tr("ititle"));
+  ttl.replaceWith(inp); inp.focus(); inp.select();
+  let done = false;
+  const end = (keep, focus) => {
+    if (done) return;
+    done = true;
+    if (keep && inp.value.trim()) it.title = inp.value.trim();
+    // دون إعادة رسم: ضغطة على زر آخر هي التي أنهت الكتابة، ويجب أن تصل إليه
+    inp.replaceWith(ttl); labelRow(row);
+    if (it === selNode) document.querySelector('#ieditor [data-i=title]').value = it.title;
+    edited();
+    if (focus) ttl.focus();
+  };
+  inp.onkeydown = (e) => { if (e.key === "Enter") end(true, true); else if (e.key === "Escape") end(false, true); };
+  inp.onblur = () => end(true);
+}
+// لا نعتمد dblclick: الضغطة الأولى تنقل المحرر فينزاح الصف قبل الثانية
+let tap = null, eat = false;
+$("itree").addEventListener("mousedown", (e) => {
+  eat = false;
+  if (e.button) return;
+  if (tap && e.timeStamp - tap.t < 500 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 6 && tap.row.isConnected) {
+    e.preventDefault(); e.stopPropagation(); eat = true;
+    rename(tap.row); tap = null;
+  } else tap = e.target.closest("button.ttl") ? { row: e.target.closest(".irow"), t: e.timeStamp, x: e.clientX, y: e.clientY } : null;
+}, true);
+$("itree").addEventListener("click", (e) => { if (eat) { eat = false; e.preventDefault(); e.stopPropagation(); } }, true);
+$("itree").addEventListener("keydown", (e) => { if (e.key === "F2" && e.target.matches("button.ttl")) rename(e.target.closest(".irow")); });
+
+function openItem(node) {
+  $("itree").classList.remove("folded"); $("foldItems").setAttribute("aria-expanded", "true");
+  select(node); rowOf.get(node).scrollIntoView({ block: "center" });
+}
+const newNode = (type) => type === "item" ? { type, title: tr("newitem"), cmd: "", where: "all", passPath: true }
+  : type === "menu" ? { type, title: tr("newmenu"), where: "all", children: [] } : { type };
 function addNode(node) {
-  const sel = selPath && nodeAt(selPath);
-  const target = sel && sel.type === "menu" ? sel.children : selPath && selPath.length > 1 ? listOf(selPath) : myItems;
-  target.push(node);
-  // نحدد العنصر الجديد ليُعدَّل مباشرة
-  const findPath = (list, base) => { for (let i = 0; i < list.length; i++) {
-    if (list[i] === node) return base.concat(i);
-    if (list[i].children) { const p = findPath(list[i].children, base.concat(i)); if (p) return p; } } return null; };
-  selPath = findPath(myItems, []);
-  renderItems();
+  if (!sectionOk.items) return;
+  const at = selNode && placeOf(selNode);
+  (selNode?.type === "menu" ? selNode.children : at ? at.list : myItems).push(node);
+  selNode = node;  // نحدد العنصر الجديد ليُعدَّل مباشرة
+  $("itree").classList.remove("folded"); $("foldItems").setAttribute("aria-expanded", "true");
+  itemsEdited(true);
+  const row = rowOf.get(node);
+  row.scrollIntoView({ block: "center" });
+  if (node.type !== "sep") rename(row);
 }
-document.getElementById("addItem").onclick = () => addNode({ type: "item", title: tr("newitem"), cmd: "", where: "all", passPath: true });
-document.getElementById("addMenu").onclick = () => addNode({ type: "menu", title: tr("newmenu"), where: "all", children: [] });
-document.getElementById("addSep").onclick = () => addNode({ type: "sep" });
+$("addItem").onclick = () => addNode(newNode("item"));
+$("addMenu").onclick = () => addNode(newNode("menu"));
+$("addSep").onclick = () => addNode(newNode("sep"));
+$("foldItems").onclick = (e) => e.currentTarget.setAttribute("aria-expanded", !$("itree").classList.toggle("folded"));
+
+// المحرر يظهر تحت صف العنصر المحدد مباشرة
 function fillEditor() {
-  const ed = document.getElementById("ieditor");
-  const it = selPath && nodeAt(selPath);
+  const ed = $("ieditor"), it = selNode;
   ed.hidden = !it || it.type === "sep";
   if (ed.hidden) return;
+  rowOf.get(it).after(ed);
   ed.querySelectorAll("[data-only]").forEach((el) => (el.hidden = el.dataset.only !== it.type));
   ed.querySelectorAll("[data-i]").forEach((el) => {
     const v = it[el.dataset.i];
     if (el.type === "checkbox") el.checked = !!v; else el.value = v == null ? (el.tagName === "SELECT" ? "all" : "") : v;
   });
+  // كل القوائم الفرعية عدا العنصر نفسه وما بداخله
+  const options = [new Option(tr("rootmenu"), "")], lists = [null];
+  const walk = (list, depth) => list.forEach((m) => {
+    if (m.type !== "menu" || m === it) return;
+    lists.push(m); options.push(new Option("\u00a0\u00a0".repeat(depth) + "\u2068" + nameOf(m) + "\u2069", lists.length - 1));
+    walk(m.children, depth + 1);
+  });
+  walk(myItems, 1);
+  const sel = $("iparent");
+  sel.replaceChildren(...options); sel.selectedIndex = lists.indexOf(placeOf(it).parent);
+  sel.onchange = () => { const to = lists[sel.selectedIndex]; moveNode(it, to, (to ? to.children : myItems).length); $("iparent").focus(); };
+  renderProblems();
 }
-document.querySelectorAll("#ieditor [data-i]").forEach((el) => {
-  const upd = () => {
-    const it = selPath && nodeAt(selPath);
-    if (!it) return;
-    it[el.dataset.i] = el.type === "checkbox" ? el.checked : el.value;
-    if (el.dataset.i === "title") { const r = document.querySelector(".irow.sel .ttl"); if (r) r.textContent = el.value || "…"; }
+all("#ieditor [data-i]").forEach((el) => {
+  el.oninput = () => {
+    selNode[el.dataset.i] = el.type === "checkbox" ? el.checked : el.value;
+    if (el.dataset.i === "title") labelRow(rowOf.get(selNode));
+    edited(); checkItems();
   };
-  el.oninput = upd; el.onchange = upd;
 });
-// حماية: لا حفظ إن فشل التحميل، وسؤال قبل حفظ عناصر أقل مما حُمِّل (حدث أن ظهرت القائمة فارغة)
-let loadedCount = null;
-const countItems = (list) => list.reduce((n, it) => n + 1 + countItems(it.children || []), 0);
-document.getElementById("saveItems").onclick = () => {
-  if (loadedCount === null) return msg(tr("itemsnotloaded"), "err");
-  const now = countItems(myItems);
-  if (now < loadedCount && !confirm(tr("fewer").replace("{a}", loadedCount).replace("{b}", now))) return;
-  saveItemsNow();
-};
-const saveItemsNow = () => busy(async () => {
-  const r = await api("/api/items/save", { items: myItems });
-  if (r.ok) { myItems = r.items; selPath = null; renderItems(); loadedCount = countItems(myItems); }
-  if (r.ok && r.reverted) return msg(tr("itemsbad") + r.errors[0], "err");
-  report(r, tr("itemssaved"));
-});
-async function loadItems() {
-  let r;
-  try { r = await api("/api/items"); } catch (e) { r = { ok: false, error: String(e) }; }
-  if (!r.ok) return msg(tr("itemsnotloaded") + " " + r.error, "err");
-  myItems = r.items; loadedCount = countItems(myItems); renderItems();
-  document.getElementById("unlinkeditems").hidden = r.linked;
+function moveNode(node, parent, index) {
+  const from = placeOf(node), to = parent ? parent.children : myItems;
+  if (from.list === to && from.i < index) index--;
+  if (from.list === to && from.i === index) return renderItems();
+  from.list.splice(from.i, 1); to.splice(index, 0, node);
+  selNode = node; itemsEdited(true);
 }
 
+// ---------- السحب للترتيب ----------
+// بالمؤشر أو بالإصبع من المقبض وحده، فيبقى سحب بقية الصفحة للتمرير
+$("itree").addEventListener("pointerdown", (e) => {
+  if (!e.target.matches(".grip") || e.button) return;
+  e.preventDefault();
+  const row = e.target.closest(".irow"), node = row.node, box = $("itree");
+  const inside = new Set([node]); walkItems((it) => inside.add(it), node.children || []);
+  const ghost = document.createElement("div"), line = document.createElement("div");
+  ghost.className = "ghost"; ghost.textContent = nameOf(node); line.className = "dropline";
+  document.body.append(ghost); box.append(line); row.classList.add("lifted");
+  e.target.setPointerCapture(e.pointerId);
+  let x = e.clientX, y = e.clientY, target = null, frame, moved = false;
+  const x0 = x, y0 = y;
+  const find = () => {
+    all(".irow.into").forEach((r) => r.classList.remove("into"));
+    const rows = [...rowOf].filter(([, r]) => r.offsetParent).map(([n, r]) => [n, r.getBoundingClientRect()]);
+    line.hidden = true; target = null;
+    if (!rows.length) return;
+    const last = rows[rows.length - 1][1];
+    const hit = rows.find(([, r]) => y < r.bottom) || null;
+    const show = (r, top) => {
+      const b = box.getBoundingClientRect();
+      line.hidden = false; line.style.top = top - b.top - 1 + "px"; line.style.left = r.left - b.left + "px"; line.style.width = r.width + "px";
+    };
+    if (hit && inside.has(hit[0])) return;  // فوق مكانه نفسه: لا نقل
+    if (!hit) { target = [null, myItems.length]; return show(box.getBoundingClientRect(), last.bottom); }
+    const [n, r] = hit, at = placeOf(n), part = (y - r.top) / r.height;
+    if (n.type === "menu" && part > 0.3) { target = [n, n.children.length]; rowOf.get(n).classList.add("into"); }
+    else if (part < 0.5) { target = [at.parent, at.i]; show(r, r.top); }
+    else { target = [at.parent, at.i + 1]; show(r, r.bottom); }
+  };
+  const tick = () => {
+    const top = document.querySelector(".topbar").offsetHeight + 40, bottom = innerHeight - document.querySelector(".savebar").offsetHeight - 40;
+    if (moved) scrollBy(0, (Math.min(0, y - top) + Math.max(0, y - bottom)) / 4);
+    ghost.style.transform = `translate(${Math.min(x + 12, innerWidth - ghost.offsetWidth - 4)}px, ${y + 8}px)`;
+    if (moved) find();
+    frame = requestAnimationFrame(tick);
+  };
+  tick();
+  // نطوي المحرر أثناء السحب لتقترب الصفوف، إلا إن كان ذلك سيزيح الصف من تحت المؤشر
+  const start = () => {
+    const ed = $("ieditor"), top = row.getBoundingClientRect().top, was = scrollY, off = () => row.getBoundingClientRect().top - top;
+    moved = true;
+    if (ed.hidden) return;
+    ed.hidden = true; scrollBy(0, off());
+    if (Math.abs(off()) > 4) { ed.hidden = false; scrollTo(0, was); }
+  };
+  const move = (ev) => { x = ev.clientX; y = ev.clientY; if (!moved && Math.hypot(x - x0, y - y0) > 5) start(); };
+  const stop = (drop) => {
+    cancelAnimationFrame(frame); ctl.abort(); ghost.remove(); line.remove(); row.classList.remove("lifted");
+    all(".irow.into").forEach((r) => r.classList.remove("into"));
+    if (drop && moved && target) moveNode(node, ...target); else select(node);
+  };
+  const ctl = new AbortController(), on = (type, fn) => addEventListener(type, fn, { signal: ctl.signal, capture: true });
+  on("pointermove", move); on("pointerup", () => stop(true)); on("pointercancel", () => stop(false));
+  on("keydown", (ev) => { if (ev.key === "Escape") { ev.preventDefault(); stop(false); } });
+});
+
+// ---------- فحص العناصر ----------
+let checkTimer, checkRun = 0;
+function checkItems() {
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(async () => {
+    const run = ++checkRun, nodes = [];
+    walkItems((it) => nodes.push(it));
+    const r = await api("/api/items/check", { items: myItems });
+    if (!r.ok || run !== checkRun) return;
+    problems = new Map();
+    r.problems.forEach((p) => problems.set(nodes[p.index], [...(problems.get(nodes[p.index]) || []), p]));
+    renderBroken(); renderProblems();
+  }, 400);
+}
+function renderBroken() {
+  rowOf.forEach((row, n) => { const b = row.querySelector(".broken"); b.hidden = !problems.has(n); b.textContent = tr("broken"); });
+  $("brokenbox").hidden = !problems.size;
+  if (problems.size) $("brokentext").textContent = plural("brokenn", problems.size) + " ";
+}
+$("brokengo").onclick = () => {
+  let first = null;
+  walkItems((it) => { if (!first && problems.has(it)) first = it; });
+  showTab("items"); openItem(first);
+  rowOf.get(first).querySelector(".ttl").focus({ preventScroll: true });
+};
+function renderProblems() {
+  const list = problems.get(selNode) || [], box = $("problems"), node = selNode;
+  box.hidden = !list.length;
+  box.replaceChildren(...list.map((p) => {
+    const el = document.createElement("p"), s = document.createElement("span"), old = document.createElement("bdi");
+    s.textContent = tr("p_" + p.field); old.textContent = p.missing;
+    el.append(s, old, document.createElement("br"), p.value ? tr("p_new") : tr("p_none"));
+    if (p.value) { const v = document.createElement("bdi"); v.textContent = p.value; el.append(v); }
+    return el;
+  }));
+  if (!list.some((p) => p.value)) return;
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = tr("p_fix");
+  b.onclick = () => {
+    // وسائط فيها أكثر من ملف مفقود: كل إصلاح يُبنى على نتيجة سابقه بعد إعادة الفحص
+    const done = new Set();
+    list.forEach((p) => { if (p.value && !done.has(p.field)) { node[p.field] = p.value; done.add(p.field); } });
+    problems.delete(node); itemsEdited();
+    rowOf.get(node).querySelector(".ttl").focus();
+  };
+  box.append(b);
+}
+all("[data-browse]").forEach((b) => (b.onclick = async () => {
+  const node = selNode, field = b.dataset.browse;
+  b.disabled = true;
+  const r = await api("/api/browse", { kind: field });
+  b.disabled = false; b.focus();
+  if (!r.ok) return msg(r.error, "err");
+  if (r.path && placeOf(node)) { node[field] = r.path; itemsEdited(); }
+}));
+
 // ---------- العناصر المخفية ----------
-let hideItems = [];
 function renderHide() {
-  const box = document.getElementById("hidelist");
-  box.innerHTML = hideItems.length ? "" : `<p class="hint">${tr("nohide")}</p>`;
+  const box = $("hidelist");
+  box.innerHTML = hideItems.length || !sectionOk.hide ? "" : `<p class="hint">${tr("nohide")}</p>`;
   hideItems.forEach((it, i) => {
     const row = document.createElement("div");
     row.className = "hrow" + (it.hidden ? "" : " off");
     row.innerHTML = `<label class="actions" style="gap:6px"><input type="checkbox" ${it.hidden ? "checked" : ""}><span class="hint">${tr("hidden")}</span></label>
-      <span class="pat"></span><button type="button">${tr("remove")}</button>`;
-    row.querySelector(".pat").textContent = it.find || "id." + it.id;
-    row.querySelector("input").onchange = (e) => { it.hidden = e.target.checked; renderHide(); };
-    row.querySelector("button").onclick = () => { hideItems.splice(i, 1); renderHide(); };
+      <span class="pat"><bdi></bdi></span><button type="button">${tr("remove")}</button>`;
+    const name = it.find || "id." + it.id;
+    row.querySelector(".pat bdi").textContent = name;
+    row.querySelector("input").setAttribute("aria-label", tr("hidden") + ": " + name);
+    row.querySelector("button").setAttribute("aria-label", tr("remove") + ": " + name);
+    row.querySelector("input").onchange = (e) => { it.hidden = e.target.checked; row.classList.toggle("off", !it.hidden); edited(); };
+    row.querySelector("button").onclick = () => { hideItems.splice(i, 1); renderHide(); edited(); $("newhide").focus(); };
     box.appendChild(row);
   });
 }
-document.getElementById("addhide").onclick = () => {
-  const inp = document.getElementById("newhide");
-  const v = inp.value.trim();
+$("addhide").onclick = () => {
+  const inp = $("newhide"), v = inp.value.trim();
+  if (!sectionOk.hide) return;
   if (!v || v.includes('"')) return msg(tr("badpat"), "err");
-  hideItems.push({ find: v.includes("*") ? v : `*${v}*`, hidden: true });
-  inp.value = ""; renderHide();
+  const find = v.includes("*") ? v : `*${v}*`, same = hideItems.find((h) => h.find === find);
+  if (same) same.hidden = true; else hideItems.push({ find, hidden: true });
+  inp.value = ""; renderHide(); edited();
 };
-document.getElementById("newhide").onkeydown = (e) => { if (e.key === "Enter") document.getElementById("addhide").click(); };
-document.getElementById("savehide").onclick = () => busy(async () => {
-  const r = await api("/api/hide/save", { items: hideItems });
-  if (r.ok) { hideItems = r.items; renderHide(); }
-  report(r, tr("hidesaved"));
-});
-async function loadHide() {
-  const r = await api("/api/hide");
-  if (!r.ok) return msg(r.error, "err");
-  hideItems = r.items; renderHide();
-  document.getElementById("unlinkedhide").hidden = r.linked;
-}
+$("newhide").onkeydown = (e) => { if (e.key === "Enter") $("addhide").click(); };
 
 // ---------- قوائم Shell الجاهزة ----------
 // [عربي، الاسم كما يظهر في القائمة نفسها]
 const MENU_NAMES = { pin: ["تثبيت/إلغاء التثبيت", "Pin/Unpin"], more: ["خيارات إضافية", "More options"],
   terminal: ["الطرفية", "Terminal"], "file-manage": ["إدارة الملفات", "File manage"], develop: ["التطوير", "Develop"],
   goto: ["انتقال إلى", "Go to"], taskbar: ["شريط المهام", "Taskbar"] };
-let shellMenus = {};
+const menuName = (k) => (lang === "en" ? MENU_NAMES[k][1] : `${MENU_NAMES[k][0]} (${MENU_NAMES[k][1]})`);
 function renderMenus() {
-  const box = document.getElementById("menuslist");
-  box.innerHTML = "";
-  Object.keys(MENU_NAMES).forEach((k) => {
+  $("menuslist").replaceChildren(...(sectionOk.menus ? Object.keys(MENU_NAMES) : []).map((k) => {
     const row = document.createElement("label");
     row.className = "hrow" + (shellMenus[k] ? "" : " off");
-    row.innerHTML = `<input type="checkbox" ${shellMenus[k] ? "checked" : ""}><span class="hint">${tr("shown")}</span><span class="pat"></span>`;
-    const [ar, en] = MENU_NAMES[k];
-    row.querySelector(".pat").textContent = lang === "en" ? en : `${ar} (${en})`;
-    row.querySelector("input").onchange = (e) => { shellMenus[k] = e.target.checked; renderMenus(); };
-    box.appendChild(row);
-  });
+    row.innerHTML = `<input type="checkbox" ${shellMenus[k] ? "checked" : ""}><span class="hint">${tr("shown")}</span><span class="pat"><bdi></bdi></span>`;
+    row.querySelector(".pat bdi").textContent = menuName(k);
+    row.querySelector("input").onchange = (e) => { shellMenus[k] = e.target.checked; row.classList.toggle("off", !shellMenus[k]); edited(); };
+    return row;
+  }));
 }
-document.getElementById("savemenus").onclick = () => busy(async () => {
-  const r = await api("/api/menus/save", { menus: shellMenus });
-  if (r.ok) { shellMenus = r.menus; renderMenus(); }
-  if (r.ok && r.reverted) return msg(tr("menusbad") + r.errors[0], "err");
-  report(r, tr("menussaved"));
-});
-async function loadMenus() {
-  const r = await api("/api/menus");
+
+// ---------- التصدير والاستيراد ----------
+$("export").onclick = () => {
+  const doc = { format: "NilesoftShellUI", version: 1 };
+  Object.keys(CURRENT).forEach((k) => { if (sectionOk[k]) doc[k] = CURRENT[k](); });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 1)], { type: "application/json" }));
+  a.download = "NilesoftShellUI-settings.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+$("import").onclick = () => { $("opts").hidePopover(); $("importfile").click(); };
+$("importfile").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  let doc;
+  try { if (file.size > 2e6) throw 0; doc = JSON.parse(await file.text()); } catch (err) { return msg(tr("impjson"), "err"); }
+  const r = await api("/api/import", doc);
   if (!r.ok) return msg(r.error, "err");
-  shellMenus = r.menus; renderMenus();
-  document.getElementById("unlinkedmenus").hidden = r.linked;
+  reviewImport(r.sections, r.skipped.map((s) => s[lang === "en" ? 1 : 0]));
+};
+const treeKey = (it) => ownKey(it) + (it.children || []).map(treeKey).join("|");
+// يعيد استعمال كائنات العناصر المحفوظة المطابقة، فلا يُحسب ما لم يتغير تغييرًا
+function adopt(items) {
+  const pool = [...base.items];
+  const walk = (list) => list.map((it) => {
+    const i = pool.findIndex(([, b]) => b.own === ownKey(it)), node = i < 0 ? {} : pool.splice(i, 1)[0][0];
+    Object.keys(node).forEach((k) => delete node[k]);
+    return Object.assign(node, it, it.children && { children: walk(it.children) });
+  });
+  return walk(items);
 }
+// يعرض الجديد فقط، بنص عادي لا HTML، ولا يغيّر شيئًا قبل الموافقة
+function reviewImport(s, skipped) {
+  const have = new Set(myItems.map(treeKey)), el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text || "", className: cls || "" });
+  const fresh = (s.items || []).filter((it) => it.type !== "sep" && !have.has(treeKey(it)));
+  const items = fresh.length ? s.items.filter((it) => it.type === "sep" || fresh.includes(it)) : [];
+  const hides = (s.hide || []).filter((h) => hideMap(hideItems)[h.find || "id." + h.id] !== h.hidden);
+  // ملف فيه عناصرك نفسها بترتيب آخر أو دون بعضها: لا جديد يُضاف، لكن يمكن الاستبدال به
+  const differs = s.items && s.items.map(treeKey).join() !== myItems.map(treeKey).join();
+  const menus = Object.keys(s.menus || {}).filter((k) => s.menus[k] !== shellMenus[k]);
+  const newTheme = s.theme && themeKey(s.theme) !== themeKey(theme);
+  const parts = [], body = $("impbody");
+  body.replaceChildren();
+  if (skipped.length) {
+    const box = el("section", "", "imp");
+    box.append(el("strong", tr("impskip")), ...skipped.map((t) => el("p", t, "warntext"))); body.append(box);
+  }
+  const part = (name, title, fill, take) => {
+    if (!sectionOk[name]) return;
+    const box = el("section", "", "imp"), label = el("label", "", "actions"), chk = Object.assign(document.createElement("input"), { type: "checkbox", checked: true });
+    label.append(chk, el("strong", tr(title))); box.append(label); fill(box); body.append(box);
+    parts.push(() => { if (chk.checked) take(); return chk.checked; });
+  };
+  if (newTheme) part("theme", "t_theme", (b) => b.append(swatch(s.theme), el("p", tr("imptheme"), "hint")), () => { useTheme(s.theme); });
+  const swap = Object.assign(document.createElement("input"), { type: "checkbox", id: "impswap", checked: !items.length });
+  if (differs) part("items", "t_items", (b) => {
+    if (items.length) b.append(el("p", tr("impwarn"), "hint"));
+    const same = s.items.filter((it) => it.type !== "sep").length - fresh.length;
+    if (same) b.append(el("p", tr("impdup") + same, "hint"));
+    if (myItems.length) { const l = el("label", "", "actions"); l.append(swap, el("span", tr("impreplace"))); b.append(l); }
+    walkItems((it, list, i, parent) => {
+      if (it.type === "sep") return;
+      const row = el("div", "", "imp"), up = [];
+      for (let p = parent; p; p = p.up) up.unshift(nameOf(p));
+      if (it.children) it.children.forEach((c) => Object.defineProperty(c, "up", { value: it, configurable: true }));
+      row.append(el("b", [...up, nameOf(it)].join(" › ")));
+      if (it.admin) row.append(" ", el("span", tr("impadmin"), "broken"));
+      if (it.hidden) row.append(" ", el("span", tr("hidden"), "hint"));
+      if (it.cmd) row.append(el("code", it.cmd + (it.args ? " " + it.args : "") + (it.passPath ? ' "@sel.path"' : "")));
+      if (it.image) row.append(el("code", tr("impicon") + it.image));
+      b.append(row);
+    }, items);
+  }, () => { if (swap.checked) { myItems = adopt(s.items); selNode = null; } else myItems.push(...items); });
+  if (menus.length) part("menus", "t_menus", (b) => menus.forEach((k) => MENU_NAMES[k] && b.append(el("p", `${menuName(k)}: ${tr(s.menus[k] ? "shown" : "hidden")}`))),
+    () => menus.forEach((k) => (shellMenus[k] = s.menus[k])));
+  if (hides.length) part("hide", "t_hide", (b) => hides.forEach((h) => b.append(el("p", `${h.find || "id." + h.id}: ${tr(h.hidden ? "hidden" : "shown")}`))),
+    () => hides.forEach((h) => { const same = hideItems.find((x) => (h.find ? x.find === h.find : x.id === h.id)); if (same) same.hidden = h.hidden; else hideItems.push(h); }));
+  if (!parts.length) return msg(skipped.length ? tr("impskip") + " " + skipped.join(" ") : tr("impsame"), "warn");
+  $("impok").onclick = () => {
+    const any = parts.map((take) => take()).some(Boolean);
+    $("impdlg").close(); renderItems(); renderHide(); renderMenus(); edited(); checkItems();
+    if (any) msg(tr("impdone"), "ok");
+  };
+  $("impdlg").showModal(); body.scrollTop = 0;
+}
+$("impcancel").onclick = () => $("impdlg").close();
 
-// ---------- إعداد أول مرة ----------
-async function loadSetup() {
-  const r = await api("/api/setup");
-  document.getElementById("setupbox").hidden = !(r.ok && r.needed);
+// ---------- الإعدادات واللغة ----------
+function applyLang() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+  all("[data-t]").forEach((el) => {
+    if (!el.dataset.ar) el.dataset.ar = el.textContent;
+    el.textContent = (lang === "en" ? T.en[el.dataset.t] : T.ar[el.dataset.t]) || el.dataset.ar;
+  });
+  showLoadErrors();
+  all("[data-label]").forEach((el) => el.setAttribute("aria-label", tr(el.dataset.label)));
+  document.title = lang === "en" ? "Menu Theme" : "ثيم القائمة";
+  $("lang").textContent = lang === "en" ? "العربية" : "English"; $("lang").lang = lang === "en" ? "ar" : "en";
+  renderPresets();
+  // القوائم المبنية بالكود تحمل نصوصًا مترجمة، فتُعاد بعد تبديل اللغة
+  renderItems(); renderHide(); renderMenus(); changed();
 }
-document.getElementById("setupbtn").onclick = () => busy(async () => {
+$("lang").onclick = () => { lang = lang === "en" ? "ar" : "en"; api("/api/settings", { lang }); msg(""); applyLang(); };
+all("[name=apply]").forEach((r) => { r.checked = r.value === "__APPLY__"; r.onchange = () => api("/api/settings", { apply: r.value }); });
+
+// keep: أقسام فيها تعديلات لم تُحفظ، فلا نستبدلها
+async function load(keep = {}) {
+  const r = await api("/api/state");
+  if (!r.ok) return msg(r.error, "err");
+  $("setupbox").hidden = !r.needed;
+  $("file").textContent = r.file;
+  setSections(r.sections, keep); $("undo").disabled = !r.canUndo;
+}
+$("setupbtn").onclick = () => busy("working", async () => {
   const r = await api("/api/setup/run", {});
-  report(r, tr("setupdone"));
-  if (r.ok) { loadSetup(); load(); loadHide(); loadItems(); loadMenus(); }
+  if (r.ok) await load(dirty());
+  report(r, "setupdone");
 });
 
-setInterval(() => api("/api/ping").catch(() => {}), 2000);
-applyLang();
-load();
-loadHide();
-loadItems();
-loadMenus();
-loadSetup();
+setInterval(() => api("/api/ping"), 2000);
+base.theme = {}; base.menus = {}; base.hide = {}; base.items = new Map();
+showTab("theme"); applyLang(); load();
 </script>
 </body>
 </html>

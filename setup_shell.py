@@ -1,15 +1,21 @@
 """إعداد أول مرة: يربط ملفات الواجهة بـ shell.nss ويعطي المستخدم صلاحية الكتابة عليها.
 
-مجلد Shell في Program Files لا يُكتب إلا بصلاحية المسؤول، لذلك نجهّز كل شيء
-في مجلد مؤقت ثم نشغّل سكربت PowerShell واحدًا بصلاحية المسؤول (نافذة UAC):
+مجلد Shell في Program Files لا يُكتب إلا بصلاحية المسؤول، لذلك نجهّز الملفات
+في مجلد مؤقت ثم نشغّل سكربت PowerShell واحدًا بصلاحية المسؤول (نافذة UAC).
+أي برنامج عادي يستطيع تعديل المجلد المؤقت أثناء انتظار UAC، لذلك يُمرَّر السكربت نفسه
+في سطر الأمر لا في ملف، ومعه بصمة كل ملف: يقرأ الملف مرة، ويقارن بصمته، ويكتب ما قرأه.
 ينسخ shell.nss إلى shell.nss.bak مرة واحدة، وينشئ ملفات ui-*.nss الناقصة،
 ويمنح المستخدم الحالي صلاحية التعديل عليها وحدها، ثم يضع shell.nss الجديد.
 
 © 2026 Ali Alhumedi - MIT License
 """
 
+import base64
+import ctypes
+import hashlib
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -20,7 +26,7 @@ import theme_file
 from theme_file import AppError
 
 MODULES = (theme_file, hide_file, menus_file, items_file)
-FILES = {theme_file: "ui-theme.nss", hide_file: "ui-hide.nss", menus_file: "ui-menus.nss", items_file: "ui-items.nss"}
+FILES = [m.NAME for m in MODULES]
 
 # أسطر shell.nss الأصلية التي تحل محلها ملفات الواجهة
 THEME_RE = re.compile(r"^[ \t]*import 'imports/theme\.nss'[ \t]*$", re.M)
@@ -46,7 +52,7 @@ def needed():
     if not os.path.exists(os.path.join(theme_file.shell_dir(), "shell.nss")):
         return True
     return not all(m.is_linked() for m in MODULES) or not all(
-        _writable(os.path.join(theme_file.shell_dir(), "imports", f)) for f in FILES.values())
+        _writable(theme_file.nss_path(f)) for f in FILES)
 
 
 def link(text):
@@ -106,6 +112,40 @@ def _ps(s):
     return "'" + s.replace("'", "''") + "'"
 
 
+def script(shell, tmp, files, sid):
+    """سكربت المسؤول. أوامر .NET وحدها ومسارات كاملة: لا وحدات PowerShell ولا PATH يمكن للمستخدم تبديلها."""
+    hashes = "; ".join(f"{_ps(n)} = '{hashlib.sha256(b).hexdigest()}'" for n, b in files.items())
+    return f"""$ErrorActionPreference = 'Stop'
+$s = {_ps(shell)}; $t = {_ps(tmp)}; $h = @{{ {hashes} }}
+function Read-Checked($n) {{
+  $b = [IO.File]::ReadAllBytes("$t\\$n")
+  $x = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b)).Replace('-', '')
+  if ($x -ne $h[$n]) {{ [Environment]::Exit(3) }}
+  return ,$b
+}}
+$new = Read-Checked 'shell.nss'
+$ui = @{{}}; foreach ($n in {", ".join(_ps(f) for f in FILES)}) {{ $ui[$n] = Read-Checked $n }}
+if (-not [IO.File]::Exists("$s\\shell.nss.bak")) {{ [IO.File]::Copy("$s\\shell.nss", "$s\\shell.nss.bak") }}
+foreach ($n in $ui.Keys) {{
+  $f = "$s\\imports\\$n"
+  if (-not [IO.File]::Exists($f)) {{ [IO.File]::WriteAllBytes($f, $ui[$n]) }}
+  & ([Environment]::SystemDirectory + '\\icacls.exe') $f /grant '*{sid}:(M)' > $null
+  if ($LASTEXITCODE) {{ [Environment]::Exit(2) }}
+}}
+[IO.File]::WriteAllBytes("$s\\shell.nss", $new)
+"""
+
+
+def _powershell():
+    buf = ctypes.create_unicode_buffer(260)
+    ctypes.windll.kernel32.GetSystemDirectoryW(buf, 260)
+    return os.path.join(buf.value, "WindowsPowerShell", "v1.0", "powershell.exe")
+
+
+def _encoded(text):
+    return base64.b64encode(text.encode("utf-16-le")).decode()
+
+
 def run():
     shell = theme_file.shell_dir()
     shell_nss = os.path.join(shell, "shell.nss")
@@ -115,33 +155,22 @@ def run():
     with open(shell_nss, encoding="utf-8-sig") as f:
         text, menus = link(f.read().replace("\r\n", "\n"))
 
+    bodies = {"shell.nss": text, theme_file.NAME: _first_theme(shell), hide_file.NAME: hide_file.build([]),
+              menus_file.NAME: menus_file.build(menus or menus_file.load()),
+              items_file.NAME: items_file.build(items_file.load())}
+    files = {n: b.replace("\n", "\r\n").encode("utf-8-sig") for n, b in bodies.items()}
     tmp = tempfile.mkdtemp(prefix="NilesoftShellUI-")
-
-    def write(name, body):
-        with open(os.path.join(tmp, name), "w", encoding="utf-8-sig", newline="\r\n") as f:
-            f.write(body)
-
-    write("shell.nss", text)
-    write("ui-theme.nss", _first_theme(shell))
-    write("ui-hide.nss", hide_file.build([]))
-    write("ui-menus.nss", menus_file.build(menus or menus_file.load()))
-    write("ui-items.nss", items_file.build(items_file.load()))
-    script = os.path.join(tmp, "setup.ps1")
-    write("setup.ps1", f"""$ErrorActionPreference = 'Stop'
-$s = {_ps(shell)}; $t = {_ps(tmp)}
-if (-not (Test-Path "$s\\shell.nss.bak")) {{ Copy-Item "$s\\shell.nss" "$s\\shell.nss.bak" }}
-foreach ($n in {", ".join(_ps(f) for f in FILES.values())}) {{
-  $f = "$s\\imports\\$n"
-  if (-not (Test-Path $f)) {{ Copy-Item "$t\\$n" $f }}
-  icacls $f /grant '*{_sid()}:(M)' | Out-Null
-  if ($LASTEXITCODE) {{ exit 2 }}
-}}
-Copy-Item "$t\\shell.nss" "$s\\shell.nss" -Force
-""")
-    # نافذة UAC: إن رفضها المستخدم يفشل Start-Process ويرجع رمزًا غير صفري
-    cmd = (f"$p = Start-Process powershell -Verb RunAs -Wait -PassThru -WindowStyle Hidden "
-           f"-ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"{script}\"'; exit $p.ExitCode")
-    r = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, creationflags=0x08000000)
+    try:
+        for name, data in files.items():
+            with open(os.path.join(tmp, name), "wb") as f:
+                f.write(data)
+        # نافذة UAC: إن رفضها المستخدم يفشل Start-Process ويرجع رمزًا غير صفري
+        ps = _powershell()
+        cmd = (f"$p = Start-Process {_ps(ps)} -Verb RunAs -Wait -PassThru -WindowStyle Hidden "
+               f"-ArgumentList '-NoProfile -EncodedCommand {_encoded(script(shell, tmp, files, _sid()))}'; exit $p.ExitCode")
+        r = subprocess.run([ps, "-NoProfile", "-Command", cmd], capture_output=True, creationflags=0x08000000)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     if r.returncode != 0 or needed():
         raise AppError("لم يكتمل الإعداد. وافق على نافذة صلاحية المسؤول ثم أعد المحاولة.",
                        "Setup did not finish. Accept the administrator prompt, then try again.")

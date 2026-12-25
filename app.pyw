@@ -17,11 +17,14 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import theme_file  # noqa: E402
-import hide_file  # noqa: E402
-import items_file  # noqa: E402
-import menus_file  # noqa: E402
+import file_dialog  # noqa: E402
+import items_check  # noqa: E402
+import settings_file  # noqa: E402
 import setup_shell  # noqa: E402
+import share_file  # noqa: E402
+import shell_check  # noqa: E402
+import store  # noqa: E402
+import theme_file  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOKEN = secrets.token_hex(16)
@@ -55,28 +58,19 @@ class Handler(BaseHTTPRequestHandler):
         global last_ping
         if self.path == "/":
             with open(os.path.join(HERE, "index.html"), encoding="utf-8") as f:
-                html = f.read().replace("__TOKEN__", TOKEN)
+                html = f.read()
+            for key, value in {"TOKEN": TOKEN, **settings_file.load()}.items():
+                html = html.replace(f"__{key.upper()}__", value)
             self._send(200, html, "text/html; charset=utf-8")
         elif self.path == "/icon.png":
             with open(os.path.join(HERE, "assets", "app-256.png"), "rb") as f:
                 self._send(200, f.read(), "image/png")
-        elif self.path in ("/presets.js", "/catppuccin.js"):
+        elif self.path in ("/presets.js", "/catppuccin.js", "/preview.js"):
             with open(os.path.join(HERE, self.path[1:]), encoding="utf-8") as f:
                 self._send(200, f.read(), "text/javascript; charset=utf-8")
-        elif self.path == "/api/theme" and self._allowed():
-            self._run(lambda d: {"theme": theme_file.load(), "linked": theme_file.is_linked(),
-                                 "file": theme_file.THEME_FILE})
-        elif self.path == "/api/hide" and self._allowed():
-            self._run(lambda d: {"items": hide_file.load(), "linked": hide_file.is_linked(),
-                                 "file": hide_file.HIDE_FILE})
-        elif self.path == "/api/items" and self._allowed():
-            self._run(lambda d: {"items": items_file.load(), "linked": items_file.is_linked(),
-                                 "file": items_file.ITEMS_FILE})
-        elif self.path == "/api/setup" and self._allowed():
-            self._run(lambda d: {"needed": setup_shell.needed()})
-        elif self.path == "/api/menus" and self._allowed():
-            self._run(lambda d: {"menus": menus_file.load(), "linked": menus_file.is_linked(),
-                                 "file": menus_file.MENUS_FILE})
+        elif self.path == "/api/state" and self._allowed():
+            self._run(lambda d: {"sections": store.load(), "canUndo": store.can_undo(),
+                                 "needed": setup_shell.needed(), "file": theme_file.nss_path(theme_file.NAME)})
         elif self.path.startswith("/api/errors?since=") and self._allowed():
             since = float(self.path.split("=", 1)[1] or 0)
             self._json(200, {"ok": True, "errors": theme_file.recent_errors(since)})
@@ -90,13 +84,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self._allowed():
             return self._send(403, "forbidden", "text/plain")
         actions = {
-            "/api/save": save_theme,
-            "/api/undo": lambda d: {"theme": theme_file.undo(), "errors": theme_file.apply()},
-            "/api/restart": lambda d: {"errors": theme_file.apply()},
-            "/api/hide/save": lambda d: {"items": hide_file.save(d["items"]), "errors": theme_file.apply()},
-            "/api/items/save": save_items,
-            "/api/menus/save": save_menus,
-            "/api/setup/run": lambda d: (setup_shell.run(), {"errors": theme_file.apply()})[1],
+            "/api/save": lambda d: store.save(d["changes"], d.get("revs")),
+            "/api/undo": lambda d: store.undo(),
+            "/api/restart": lambda d: {"errors": store.reapply()},
+            "/api/settings": settings_file.save,
+            "/api/items/check": lambda d: {"problems": items_check.check(d["items"])},
+            "/api/browse": lambda d: {"path": file_dialog.pick(d["kind"], find_window(), self._lang())},
+            "/api/import": lambda d: dict(zip(("sections", "skipped"), share_file.clean(d))),
+            "/api/setup/run": lambda d: (setup_shell.run(), {"errors": store.reapply()})[1],
         }
         if self.path not in actions:
             return self._send(404, "not found", "text/plain")
@@ -112,43 +107,6 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:  # أي خطأ آخر يُعرض للمستخدم ولا يوقف البرنامج
             prefix = "Unexpected error" if self._lang() == "en" else "خطأ غير متوقع"
             self._json(200, {"ok": False, "error": f"{prefix}: {e}"})
-
-
-def save_theme(d):
-    """يحفظ ثم يعيد تشغيل Explorer؛ إن رفض Shell ملف الثيم نرجع النسخة السابقة ونطبّقها."""
-    theme = theme_file.save(d["theme"])
-    errors = theme_file.apply()
-    mine = [e for e in errors if "ui-theme" in e]
-    if mine:
-        theme = theme_file.undo()
-        theme_file.apply()
-        return {"theme": theme, "errors": errors, "reverted": True}
-    return {"theme": theme, "errors": errors, "reverted": False}
-
-
-def save_items(d):
-    """مثل الثيم: إن رفض Shell ملف العناصر نرجع العناصر السابقة ونطبّقها."""
-    previous = items_file.load()
-    items = items_file.save(d["items"])
-    errors = theme_file.apply()
-    if any("ui-items" in e for e in errors):
-        items_file.save(previous)
-        theme_file.apply()
-        return {"items": previous, "errors": errors, "reverted": True}
-    return {"items": items, "errors": errors, "reverted": False}
-
-
-def save_menus(d):
-    """مثل العناصر: إن رفض Shell ملف القوائم نرجع الحالة السابقة ونطبّقها."""
-    previous = menus_file.load()
-    menus = menus_file.save(d["menus"])
-    errors = theme_file.apply()
-    # أخطاء الاستيراد تذكر اسم الملف المستورد لا ui-menus
-    if any("ui-menus" in e or any(f"{k}.nss" in e for k in menus_file.MENUS) for e in errors):
-        menus_file.save(previous)
-        theme_file.apply()
-        return {"menus": previous, "errors": errors, "reverted": True}
-    return {"menus": menus, "errors": errors, "reverted": False}
 
 
 def find_edge():
@@ -199,6 +157,8 @@ def bring_existing_to_front():
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == shell_check.FLAG:
+        shell_check.worker(sys.argv[2])
     # قفل باسم ثابت: تعمل نسخة واحدة فقط من البرنامج
     global _mutex
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)

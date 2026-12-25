@@ -37,7 +37,7 @@ jobs:
           # Same command as build.ps1, with this runner's python instead of the py launcher.
           python -m PyInstaller --noconfirm --clean --onefile --windowed --name NilesoftShellUI `
             --icon assets\app.ico --version-file version_info.txt `
-            --add-data "index.html;." --add-data "presets.js;." --add-data "catppuccin.js;." `
+            --add-data "index.html;." --add-data "presets.js;." --add-data "catppuccin.js;." --add-data "preview.js;." `
             --add-data "assets\app-256.png;assets" app.pyw
           if ($LASTEXITCODE) { throw "PyInstaller failed" }
           # The file's version must match the tag, or version_info.txt was not bumped.

@@ -56,16 +56,16 @@ function glass() {
 
 const PRESETS = [
   { id: "glass", ar: "زجاجي", en: "Glass", theme: glass() },
-  { id: "reference-dark", ar: "ثيمك المرجعي (داكن)", en: "Your reference (dark)",
+  { id: "reference-dark", ar: "أزرق ليلي", en: "Midnight blue",
     theme: makeTheme("reference-dark", {
       bg: "#24283B", text: "#D7DCF3", textSel: "#E6E9F8", dis: "#6B7089", sel: "#494C64", selDis: "#2E3248",
       border: "#BB9AF7", sep: "#34384B", sym: "#9A96BE", accent: "#BB9AF7", icon: "#D7DCF3" }) },
-  { id: "reference-light", ar: "ثيمك المرجعي (فاتح)", en: "Your reference (light)",
+  { id: "reference-light", ar: "خزامى (فاتح)", en: "Lavender (light)",
     theme: makeTheme("reference-light", {
       bg: "#EFF1F5", text: "#43444D", textSel: "#1E1F26", dis: "#9CA0B0", sel: "#BBC0CC", selDis: "#DCE0E8",
       border: "#AC71FC", sep: "#CECFD3", sym: "#22223D", accent: "#8839EF", icon: "#454651",
       shadow: "#4C4F69", shadowOp: 10 }) },
-  { id: "dracula", ar: "Dracula (السابق)", en: "Dracula (previous)",
+  { id: "dracula", ar: "Dracula", en: "Dracula",
     theme: makeTheme("dracula", {
       bg: "#282A36", text: "#F8F8F2", textSel: "#50FA7B", dis: "#6272A4", sel: "#FF79C6", selDis: "#313244",
       border: "#BD93F9", sep: "#44475A", sym: "#FF79C6", accent: "#FF79C6", icon: "#F8F8F2" }) },

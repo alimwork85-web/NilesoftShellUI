@@ -18,19 +18,22 @@ An easy English/Arabic interface for customizing the Windows right-click menu wi
 
 ## Screenshots
 
-| Theme editor | Shell menus & hidden items |
+| Theme editor | Shell's ready menus |
 |---|---|
-| ![Theme editor](assets/screenshot-en.png) | ![Shell menus and hidden items](assets/screenshot-menus-en.png) |
+| ![Theme editor](assets/screenshot-en.png) | ![Shell's ready menus](assets/screenshot-menus-en.png) |
 
 ## Features
 
-- **Theme editor** with a live preview that shows your own menu items: colors, opacity, effects (blur, acrylic), corners, font and shadow.
+- **Interactive preview:** pick a place (file, folder, folder background, desktop) and see which of your items show there. Submenus open like the real menu.
+- **Theme editor:** colors, opacity, effects (blur, acrylic), corners, font and shadow.
 - **70 ready themes:** Tokyo Night, Gruvbox, Kanagawa, Everforest, Rosé Pine (dark and Dawn), One Dark, Dracula, Nord and more, plus 56 Catppuccin themes (4 flavors × 14 accents).
-- **My items:** add programs and commands to the menu, with submenus and separators, and choose where they show (files, folders, desktop...) and for which extensions. The full tree is shown with submenus: add straight into any submenu, hide an item without deleting it, double-click a name to rename it, and fold all submenus with one button.
+- **My items:** add programs and commands to the menu, with submenus and separators, and choose where they show (files, folders, desktop...) and for which extensions. The full tree is shown with submenus: add straight into any submenu, hide an item without deleting it, double-click a name (or press F2) to rename it, drag ⠿ to reorder or move between submenus, and fold all submenus with one button.
+- **Missing files:** items whose program, icon or script no longer exists are marked, with a suggested new path when one is found. Nothing changes until you click.
 - **Hide Windows items** you don't need from the menu.
 - **Shell's ready menus:** show or hide Terminal, Go to, File manage, Taskbar and more.
 - **One-click setup** on first run.
-- **Safety:** automatic backups and undo of the last save. If Shell rejects a file, the app restores the previous version on its own.
+- **Import and export** all settings as one file. An imported file is checked, and you see every command before adding it. An exported file holds the paths of your programs, so look at it before sharing it.
+- **Safety:** one save covers all sections, with a backup before each save and one undo for all of them. Shell checks the new files in a separate copy first, so a rejected file never reaches your menu.
 
 ## Requirements
 
@@ -57,7 +60,13 @@ Shell's folder in `Program Files` needs administrator rights to write, so setup 
 - creates the app's files in `imports` (`ui-theme.nss`, `ui-hide.nss`, `ui-menus.nss`, `ui-items.nss`) and gives your account modify rights on **those files only**;
 - links them in `shell.nss` in place of the original theme and ready-menu lines. The first theme file is a copy of your current theme, so the menu looks the same.
 
-After that the app saves without administrator rights. Every save restarts Explorer, because Shell reads its settings only when Explorer starts, so the taskbar disappears for a few seconds.
+After that the app saves without administrator rights.
+
+### Applying changes
+
+By default each save restarts Explorer: the taskbar disappears for a few seconds and open folder windows close.
+
+To avoid that, choose **Options → I'll apply it myself, without a restart**. After saving, hold `Ctrl` and right-click the desktop, and Shell reads the new settings.
 
 ### Undo everything
 
@@ -85,19 +94,22 @@ Everything runs on your machine: a local server on `127.0.0.1`, protected by a r
 
 ## صور
 
-| محرر الثيم | عناصري الخاصة وقوائم Shell |
+| محرر الثيم | عناصري الخاصة |
 |---|---|
 | ![محرر الثيم](assets/screenshot-ar.png) | ![عناصري الخاصة](assets/screenshot-items-ar.png) |
 
 ## المميزات
 
-- **محرر الثيم** مع معاينة حية تعرض عناصرك الخاصة: الألوان، والشفافية، والتأثيرات (Blur وAcrylic)، والحواف، والخط، والظل.
+- **معاينة تفاعلية:** اختر المكان (ملف، مجلد، خلفية مجلد، سطح المكتب) لترى أي عناصرك يظهر فيه، وتُفتح القوائم الفرعية كما في القائمة الحقيقية.
+- **محرر الثيم:** الألوان، والشفافية، والتأثيرات (Blur وAcrylic)، والحواف، والخط، والظل.
 - **70 ثيمًا جاهزًا:** Tokyo Night وGruvbox وKanagawa وEverforest وRosé Pine (داكن وDawn) وOne Dark وDracula وNord وغيرها، و56 ثيمًا من Catppuccin (4 نكهات × 14 لونًا).
-- **عناصري الخاصة:** أضف برامج وأوامر إلى القائمة، وقوائم فرعية وفواصل، وحدّد أين تظهر (الملفات، المجلدات، سطح المكتب...) ولأي امتدادات. تظهر الشجرة كاملة بقوائمها الفرعية: أضف داخل أي قائمة فرعية مباشرة، وأخفِ عنصرًا دون حذفه، وانقر مرتين على الاسم لتغييره، واطوِ كل القوائم الفرعية بزر واحد.
+- **عناصري الخاصة:** أضف برامج وأوامر إلى القائمة، وقوائم فرعية وفواصل، وحدّد أين تظهر (الملفات، المجلدات، سطح المكتب...) ولأي امتدادات. تظهر الشجرة كاملة بقوائمها الفرعية: أضف داخل أي قائمة فرعية مباشرة، وأخفِ عنصرًا دون حذفه، وانقر مرتين على الاسم (أو اضغط F2) لتغييره، واسحب من ⠿ للترتيب أو النقل بين القوائم، واطوِ كل القوائم الفرعية بزر واحد.
+- **الملفات المفقودة:** يعلّم التطبيق العنصر الذي اختفى برنامجه أو أيقونته أو سكربته، ويقترح المسار الجديد إن وجده. لا يتغير شيء حتى تضغط.
 - **إخفاء عناصر Windows** التي لا تحتاجها من القائمة.
 - **قوائم Shell الجاهزة:** أظهر أو أخفِ Terminal وGo to وFile manage وTaskbar وغيرها.
 - **إعداد بنقرة واحدة** عند أول تشغيل.
-- **أمان:** نسخ احتياطية تلقائية، والتراجع عن آخر حفظ، وإن رفض Shell أحد الملفات يعيد التطبيق النسخة السابقة وحده.
+- **تصدير واستيراد** كل الإعدادات في ملف واحد. يفحص التطبيق الملف المستورد، ويعرض عليك كل أمر قبل إضافته. الملف المصدَّر يحوي مسارات برامجك، فراجعه قبل أن تشاركه.
+- **أمان:** حفظ واحد لكل الأقسام، ونسخة احتياطية قبل كل حفظ، وتراجع واحد عنها كلها. ويفحص Shell الملفات الجديدة في نسخة منفصلة أولًا، فلا يصل ملف مرفوض إلى قائمتك.
 
 ## المتطلبات
 
@@ -124,7 +136,13 @@ Everything runs on your machine: a local server on `127.0.0.1`, protected by a r
 - ينشئ ملفات الواجهة في `imports`، وهي `ui-theme.nss` و`ui-hide.nss` و`ui-menus.nss` و`ui-items.nss`، ويعطي حسابك صلاحية التعديل عليها **وحدها**.
 - يربطها في `shell.nss` مكان السطور الأصلية للثيم وقوائم Shell الجاهزة. ملف الثيم الأول نسخة من ثيمك الحالي، فلا يتغير شكل القائمة.
 
-بعد ذلك يحفظ التطبيق تغييراتك دون صلاحية المسؤول. كل حفظ يعيد تشغيل Explorer لأن Shell لا يقرأ إعداداته إلا عند تشغيله، فيختفي شريط المهام لثوانٍ.
+بعد ذلك يحفظ التطبيق تغييراتك دون صلاحية المسؤول.
+
+### تطبيق التغييرات
+
+كل حفظ يعيد تشغيل Explorer تلقائيًا: يختفي شريط المهام لثوانٍ، وتُغلق نوافذ المجلدات المفتوحة.
+
+لتجنب ذلك اختر **خيارات ← سأطبّقه بنفسي دون إعادة تشغيل**. بعد الحفظ اضغط `Ctrl` مع الزر الأيمن على سطح المكتب، فيقرأ Shell الإعدادات الجديدة.
 
 ### التراجع الكامل
 
