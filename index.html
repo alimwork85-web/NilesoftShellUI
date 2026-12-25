@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="__LANG__">
+<html lang="__LANG__" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -664,6 +664,17 @@ function edited() { msg(""); changed(); }
 
 // ---------- مسارات القيم ----------
 function getK(path) { return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), theme); }
+// ثيم فارغ أو ناقص (أول تشغيل): Shell يتبع مظهر Windows، فنعرض قيمه بدل الأسود والأصفار
+const SYS = matchMedia("(prefers-color-scheme: dark)").matches
+  ? { bg: "#2C2C2C", text: "#FFFFFF", dis: "#8A8A8A", sel: "#3D3D3D", line: "#454545", sym: "#C5C5C5" }
+  : { bg: "#F9F9F9", text: "#1A1A1A", dis: "#A0A0A0", sel: "#E5E5E5", line: "#E0E0E0", sym: "#5C5C5C" };
+const SAME = { "item.text.select": "item.text.normal", "item.back.select-disabled": "item.back.select", "image.color.0": "item.text.normal",
+  "image.color.1": "image.color.0", "symbol.select": "symbol.normal" };
+const UNSET = { "background.color": SYS.bg, "background.opacity": 100, "item.text.normal": SYS.text, "item.text.normal-disabled": SYS.dis,
+  "item.back.select": SYS.sel, "border.color": SYS.line, "separator.color": SYS.line, "symbol.normal": SYS.sym, "item.radius": 2, "border.radius": 2,
+  "border.size": 1, "separator.size": 1, "font.size": 16, "font.weight": 4, "item.padding.top": 2, "item.padding.left": 8, "item.margin.left": 4,
+  "shadow.size": 5, "shadow.opacity": 20 };
+const orUnset = (k) => getK(k) ?? (SAME[k] ? orUnset(SAME[k]) : UNSET[k]);
 function setK(path, v) {
   const ks = path.split("."); let o = theme;
   ks.slice(0, -1).forEach((k, i) => {
@@ -701,14 +712,14 @@ all("input[type=text][data-k]").forEach((i) => (i.oninput = () => setAll(i, i.va
 
 function fillControls() {
   all(".color").forEach((box) => {
-    const v = String(getK(box.dataset.k) || "#000000").slice(0, 7).toUpperCase();
+    const v = String(orUnset(box.dataset.k) || "#000000").slice(0, 7).toUpperCase();
     box.children[0].value = isHex(v) ? v : "#000000"; box.children[1].value = v;
   });
   all(".range").forEach((box) => {
-    const v = getK(box.dataset.k) ?? Number(box.dataset.min);
+    const v = orUnset(box.dataset.k) ?? Number(box.dataset.min);
     box.children[0].value = v; box.children[1].textContent = String(v);
   });
-  all("select[data-k]").forEach((s) => (s.value = String(getK(s.dataset.k) ?? 0)));
+  all("select[data-k]").forEach((s) => (s.value = String(orUnset(s.dataset.k) ?? 0)));
   all("input[type=checkbox][data-k]").forEach((c) => (c.checked = getK(c.dataset.k) !== false));
   all("input[type=text][data-k]").forEach((i) => (i.value = getK(i.dataset.k) || ""));
 }
@@ -759,7 +770,7 @@ function hexA(hex, op) {
 const RAD_ITEM = [0, 3, 5, 8, 12], RAD_MENU = [0, 4, 8, 11, 16];
 // متغيرات فقط دون إعادة رسم، فتتحول الألوان بنعومة وتبقى القوائم الفرعية مفتوحة
 function applyTheme() {
-  const g = (p, d) => getK(p) ?? d;
+  const g = (p, d) => getK(p) ?? d ?? UNSET[p];
   const s = $("stage").style;
   const fx = Number(g("background.effect", 0));
   const op = fx === 1 ? Math.min(g("background.opacity", 100), 70) : fx >= 2 ? Math.min(g("background.opacity", 100), 82) : g("background.opacity", 100);
