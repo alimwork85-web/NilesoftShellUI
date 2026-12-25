@@ -67,7 +67,7 @@ const PRESETS = [
       shadow: "#4C4F69", shadowOp: 10 }) },
   { id: "dracula", ar: "Dracula", en: "Dracula",
     theme: makeTheme("dracula", {
-      bg: "#282A36", text: "#F8F8F2", textSel: "#50FA7B", dis: "#6272A4", sel: "#FF79C6", selDis: "#313244",
+      bg: "#282A36", text: "#F8F8F2", textSel: "#50FA7B", dis: "#6272A4", sel: "#44475A", selDis: "#313244",
       border: "#BD93F9", sep: "#44475A", sym: "#FF79C6", accent: "#FF79C6", icon: "#F8F8F2" }) },
   // نسخة مطابقة لملف catppuccin/nilesoft-shell (mocha/mauve) مع إصلاح شريط العنصر المعطّل
   { id: "modern", ar: "Catppuccin Mocha (Mauve)", en: "Catppuccin Mocha (Mauve)",
